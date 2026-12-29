@@ -1,10 +1,16 @@
 <?php
+/**
+ * Uninstall routine: removes every trace of the plugin.
+ *
+ * Only runs when the administrator explicitly deletes the plugin, never on
+ * deactivation. The paid copy runs the same routine from the Freemius
+ * after_uninstall hook (see freemius.php).
+ *
+ * @package WPPostExpires
+ */
 
-if(!defined('WP_UNINSTALL_PLUGIN')) {
-  exit;
-}
+defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
-delete_option('xn_wppe_settings');
-delete_post_meta_by_key('xn-wppe-expiration');
-delete_post_meta_by_key('xn-wppe-expiration-action');
-delete_post_meta_by_key('xn-wppe-expiration-prefix');
+require_once __DIR__ . '/src/uninstall-routine.php';
+
+wppe_uninstall_all();

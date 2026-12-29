@@ -1,0 +1,211 @@
+/**
+ * WP Post Expires — admin styles.
+ *
+ * Scoped to the plugin's own markup, built on the WordPress admin colour
+ * variables so that it follows the active admin colour scheme, light or dark.
+ * No web font, no remote asset.
+ */
+
+/* ---------------------------------------------------------------- Meta box */
+
+.wppe-box .wppe-field {
+	margin: 0 0 12px;
+}
+
+.wppe-box .wppe-field > label,
+.wppe-quick-edit .wppe-field > label {
+	display: block;
+	margin-bottom: 4px;
+	font-weight: 600;
+}
+
+.wppe-box .description {
+	display: block;
+	margin-top: 4px;
+	color: #646970;
+	font-size: 12px;
+	font-style: normal;
+}
+
+.wppe-box input[type="datetime-local"] {
+	min-height: 30px;
+	padding: 0 8px;
+	line-height: 2;
+}
+
+.wppe-box .wppe-status:empty {
+	display: none;
+}
+
+.wppe-box .wppe-status {
+	margin: 8px 0 0;
+	padding: 6px 8px;
+	border-left: 3px solid #dba617;
+	background: #fcf9e8;
+	color: #3c434a;
+	font-size: 12px;
+}
+
+/* --------------------------------------------------------- Block editor */
+
+.wppe-panel .wppe-panel__none {
+	margin: 0;
+	color: #646970;
+	font-size: 12px;
+}
+
+.wppe-panel .wppe-panel__clear {
+	margin-top: 4px;
+}
+
+/* ------------------------------------------------------------- List table */
+
+.column-wppe_expires {
+	width: 14%;
+}
+
+.wppe-cell {
+	display: block;
+	line-height: 1.5;
+}
+
+.wppe-cell__none {
+	color: #8c8f94;
+}
+
+.wppe-cell__date {
+	display: block;
+	font-variant-numeric: tabular-nums;
+}
+
+.wppe-cell__date--past {
+	color: #b32d2e;
+	font-weight: 600;
+}
+
+.wppe-cell__action {
+	display: block;
+	color: #646970;
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
+}
+
+/* --------------------------------------------------- Quick and bulk edit */
+
+.wppe-quick-edit .wppe-field,
+.wppe-bulk-edit .wppe-field,
+.wppe-quick-edit__field,
+.wppe-bulk-edit__field {
+	display: block;
+	margin: 0 0 8px;
+}
+
+.wppe-quick-edit__field .title,
+.wppe-bulk-edit__field .title {
+	display: inline-block;
+	width: 7em;
+	vertical-align: middle;
+}
+
+.wppe-quick-edit input[type="datetime-local"],
+.wppe-bulk-edit input[type="datetime-local"],
+.wppe-quick-edit select,
+.wppe-bulk-edit select {
+	vertical-align: middle;
+	max-width: 18em;
+}
+
+.wppe-quick-edit [hidden],
+.wppe-bulk-edit [hidden],
+.wppe-box [hidden] {
+	display: none !important;
+}
+
+.wppe-bulk-edit__help {
+	margin: 4px 0 0;
+	color: #646970;
+}
+
+/* ------------------------------------------------------------ Admin pages */
+
+.wppe-wrap .wppe-table-form {
+	margin-top: 12px;
+}
+
+.wppe-wrap .wppe-log-filters select {
+	margin-right: 4px;
+}
+
+.wppe-log-message {
+	display: inline-block;
+	max-width: 40em;
+	color: #50575e;
+}
+
+.wppe-muted {
+	color: #8c8f94;
+	font-style: italic;
+}
+
+.wppe-badge {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 9px;
+	background: #f0f0f1;
+	color: #3c434a;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.6;
+	white-space: nowrap;
+}
+
+.wppe-badge--success {
+	background: #edfaef;
+	color: #00652f;
+	box-shadow: inset 0 0 0 1px #b8e6bf;
+}
+
+.wppe-badge--failed {
+	background: #fcf0f1;
+	color: #8a1f23;
+	box-shadow: inset 0 0 0 1px #f3b8bb;
+}
+
+.wppe-badge--skipped,
+.wppe-badge--warning {
+	background: #fcf9e8;
+	color: #665300;
+	box-shadow: inset 0 0 0 1px #f0e2a1;
+}
+
+.wppe-badge--due {
+	background: #fcf0f1;
+	color: #8a1f23;
+	box-shadow: inset 0 0 0 1px #f3b8bb;
+}
+
+.wppe-notice p[role="status"] {
+	margin: 0.5em 0;
+}
+
+.wppe-settings-form .wppe-checkbox {
+	display: inline-block;
+	margin: 0 1.5em 0.4em 0;
+}
+
+/* Honour the user's motion and contrast preferences. */
+@media (prefers-reduced-motion: reduce) {
+	.wppe-badge,
+	.wppe-cell__date {
+		transition: none !important;
+	}
+}
+
+@media (prefers-contrast: more) {
+	.wppe-cell__action,
+	.wppe-log-message,
+	.wppe-muted {
+		color: #1d2327;
+	}
+}

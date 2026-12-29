@@ -1,88 +1,1509 @@
-# Copyright (C) 2019 XNicON
-# This file is distributed under the same license as the WP Post Expires plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: WP Post Expires 1.2.3\n"
+"Project-Id-Version: WP Post Expires 2.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-post-expires\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2019-05-27T12:40:33+03:00\n"
+"POT-Creation-Date: 2026-12-24T00:00:00+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.2.0\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: wp-post-expires build\n"
 "X-Domain: wp-post-expires\n"
 
+#. Plugin Name of the plugin
+msgid "WP Post Expires"
+msgstr ""
+
+#. Plugin URI of the plugin
+msgid "https://wordpress.org/plugins/wp-post-expires/"
+msgstr ""
+
 #. Description of the plugin
-msgid "A simple plugin allow to set the posts, the time after which will be performed one of 3 actions: \"Add prefix to title\", \"Move to drafts\", \"Move to trash\"."
+msgid "Schedule an expiration date for posts, pages and custom post types, and choose what happens when the date is reached."
 msgstr ""
 
-#: wp-post-expires.php:81
-#: wp-post-expires.php:239
-msgid "Expired"
+#. Author of the plugin
+msgid "XNicON"
 msgstr ""
 
-#: wp-post-expires.php:115
-#: assets/js/plugin-scripts.js:8
-msgid "Expires"
+#. Author URI of the plugin
+msgid "https://xnicon.ru"
 msgstr ""
 
-#: wp-post-expires.php:145
-msgid "DateTime"
+#: assets/js/editor.js:144 src/Admin/MetaBox.php:351
+msgid "Expiration date and time"
 msgstr ""
 
-#: wp-post-expires.php:146
-msgid "yyyy-mm-dd h:i"
+#: assets/js/editor.js:146
+msgid "Site time zone:"
 msgstr ""
 
-#: wp-post-expires.php:150
+#: assets/js/editor.js:157 src/Admin/MetaBox.php:372
+msgid "Action on expiration"
+msgstr ""
+
+#: assets/js/editor.js:231 src/Admin/BulkEdit.php:144
+msgid "Remove the expiration date"
+msgstr ""
+
+#: assets/js/editor.js:240
+msgid "This content never expires."
+msgstr ""
+
+#: assets/js/editor.js:249 src/Admin/BulkEdit.php:136 src/Admin/MetaBox.php:321
+#: src/Admin/QuickEdit.php:108
+msgid "Expiration"
+msgstr ""
+
+#: src/Admin/AdminNotices.php:137
+msgid "WP Post Expires cannot reach a background queue. Expirations will fall back to WP-Cron, which only runs when the site receives traffic."
+msgstr ""
+
+#. translators: %s: settings page URL.
+#: src/Admin/AdminNotices.php:147
+msgid "No post type is enabled for expiration yet. <a href=\"%s\">Choose the content types</a> to get started."
+msgstr ""
+
+#: src/Admin/AdminNotices.php:213
+msgid "Dismiss this notice"
+msgstr ""
+
+#: src/Admin/AdminNotices.php:233 src/Health/Report.php:204
+msgid "You are not allowed to do this."
+msgstr ""
+
+#: src/Admin/BulkEdit.php:139
+msgid "Operation"
+msgstr ""
+
+#: src/Admin/BulkEdit.php:141
+msgid "— No change —"
+msgstr ""
+
+#: src/Admin/BulkEdit.php:142
+msgid "Set an expiration date"
+msgstr ""
+
+#: src/Admin/BulkEdit.php:143
+msgid "Shift existing dates by N days"
+msgstr ""
+
+#: src/Admin/BulkEdit.php:149 src/Admin/QuickEdit.php:110
+msgid "Date"
+msgstr ""
+
+#: src/Admin/BulkEdit.php:154 src/Admin/LogListTable.php:61
+#: src/Admin/LogPage.php:249 src/Admin/QuickEdit.php:120
+#: src/Admin/UpcomingListTable.php:75 src/Pro/Rules/Page.php:159
+#: src/Pro/Rules/Page.php:265
 msgid "Action"
 msgstr ""
 
-#: wp-post-expires.php:153
-#: wp-post-expires.php:215
-msgid "Add Prefix"
+#: src/Admin/BulkEdit.php:167
+msgid "Days"
 msgstr ""
 
-#: wp-post-expires.php:154
-#: wp-post-expires.php:216
+#. translators: %d: maximum number of posts processed synchronously.
+#: src/Admin/BulkEdit.php:175
+msgid "Above %d items the update runs in the background and the list may take a moment to reflect the change."
+msgstr ""
+
+#: src/Admin/BulkEdit.php:247
+msgid "No valid expiration date was provided, nothing was changed."
+msgstr ""
+
+#: src/Admin/BulkEdit.php:252
+msgid "The number of days to shift was zero, nothing was changed."
+msgstr ""
+
+#: src/Admin/BulkEdit.php:259
+msgid "Your role does not allow this expiration action, nothing was changed."
+msgstr ""
+
+#. translators: %d: number of posts.
+#: src/Admin/BulkEdit.php:269
+msgid "%d items queued: the expiration dates are being updated in the background."
+msgstr ""
+
+#. translators: %d: number of posts.
+#: src/Admin/BulkEdit.php:282
+msgid "Expiration updated for %d item."
+msgid_plural "Expiration updated for %d items."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/LogListTable.php:59 src/Admin/LogPage.php:248
+msgid "Executed"
+msgstr ""
+
+#: src/Admin/LogListTable.php:60 src/Admin/SettingsPage.php:112
+#: src/Admin/UpcomingListTable.php:71 src/Pro/Traffic/Report.php:106
+msgid "Content"
+msgstr ""
+
+#: src/Admin/LogListTable.php:62 src/Admin/LogPage.php:250
+msgid "Status"
+msgstr ""
+
+#: src/Admin/LogListTable.php:63 src/Admin/LogPage.php:247
+msgid "Scheduled for"
+msgstr ""
+
+#: src/Admin/LogListTable.php:64 src/Admin/LogPage.php:251
+msgid "Details"
+msgstr ""
+
+#: src/Admin/LogListTable.php:87
+msgid "Nothing has been logged yet."
+msgstr ""
+
+#: src/Admin/LogListTable.php:213 src/Admin/LogListTable.php:347
+msgid "Success"
+msgstr ""
+
+#: src/Admin/LogListTable.php:214 src/Admin/LogListTable.php:348
+msgid "Skipped"
+msgstr ""
+
+#: src/Admin/LogListTable.php:215 src/Admin/LogListTable.php:349
+msgid "Failed"
+msgstr ""
+
+#: src/Admin/LogListTable.php:219
+msgid "Last 7 days"
+msgstr ""
+
+#: src/Admin/LogListTable.php:220
+msgid "Last 30 days"
+msgstr ""
+
+#: src/Admin/LogListTable.php:221
+msgid "Last 90 days"
+msgstr ""
+
+#: src/Admin/LogListTable.php:222
+msgid "Last 12 months"
+msgstr ""
+
+#: src/Admin/LogListTable.php:226
+msgid "Filter by status"
+msgstr ""
+
+#: src/Admin/LogListTable.php:228
+msgid "All statuses"
+msgstr ""
+
+#: src/Admin/LogListTable.php:234
+msgid "Filter by action"
+msgstr ""
+
+#: src/Admin/LogListTable.php:236
+msgid "All actions"
+msgstr ""
+
+#: src/Admin/LogListTable.php:242
+msgid "Filter by period"
+msgstr ""
+
+#: src/Admin/LogListTable.php:244
+msgid "All time"
+msgstr ""
+
+#: src/Admin/LogListTable.php:250
+msgid "Filter"
+msgstr ""
+
+#. translators: %d: post id.
+#: src/Admin/LogListTable.php:307
+msgid "Deleted content (#%d)"
+msgstr ""
+
+#: src/Admin/LogListTable.php:314 src/Admin/UpcomingListTable.php:133
+#: src/Pro/Traffic/Report.php:116
+msgid "(no title)"
+msgstr ""
+
+#: src/Admin/LogPage.php:92 src/Admin/LogPage.php:143
+msgid "Expiration log"
+msgstr ""
+
+#: src/Admin/LogPage.php:93 src/Admin/SettingsPage.php:180
+msgid "Log"
+msgstr ""
+
+#: src/Admin/LogPage.php:122 src/Admin/SettingsPage.php:202
+#: src/Admin/UpcomingPage.php:141
+msgid "You are not allowed to access this page."
+msgstr ""
+
+#: src/Admin/LogPage.php:144
+msgid "Export as CSV"
+msgstr ""
+
+#: src/Admin/LogPage.php:187
+msgid "You are not allowed to export the log."
+msgstr ""
+
+#: src/Admin/LogPage.php:235
+msgid "The export could not be generated."
+msgstr ""
+
+#: src/Admin/LogPage.php:244
+msgid "ID"
+msgstr ""
+
+#: src/Admin/LogPage.php:245
+msgid "Post ID"
+msgstr ""
+
+#: src/Admin/LogPage.php:246 src/Notification/Templates.php:266
+msgid "Title"
+msgstr ""
+
+#. translators: %s: site time zone name.
+#: src/Admin/MetaBox.php:364
+msgid "Site time zone: %s. Leave empty to never expire."
+msgstr ""
+
+#: src/Admin/MetaBox.php:500
+msgid "— Use the address below —"
+msgstr ""
+
+#: src/Admin/MetaBox.php:521
+msgid "Redirect to a page"
+msgstr ""
+
+#: src/Admin/MetaBox.php:527
+msgid "Or to this address"
+msgstr ""
+
+#: src/Admin/MetaBox.php:530
+msgid "Full address starting with http:// or https://, or a path starting with /."
+msgstr ""
+
+#: src/Admin/MetaBox.php:534
+msgid "Redirect type"
+msgstr ""
+
+#: src/Admin/MetaBox.php:536
+msgid "301 (permanent)"
+msgstr ""
+
+#: src/Admin/MetaBox.php:537
+msgid "302 (temporary)"
+msgstr ""
+
+#: src/Admin/MetaBox.php:543
+msgid "New status"
+msgstr ""
+
+#: src/Admin/MetaBox.php:549
+msgid "Title prefix"
+msgstr ""
+
+#: src/Admin/MetaBox.php:551 src/Integration/FrontendDisplay.php:224
+msgid "Expired:"
+msgstr ""
+
+#: src/Admin/MetaBox.php:555
+msgid "Categories"
+msgstr ""
+
+#: src/Admin/MetaBox.php:731
+msgid "No valid redirect address: visitors will not be redirected until you choose a page or enter an address."
+msgstr ""
+
+#: src/Admin/MetaBox.php:737
+msgid "Your role does not allow this expiration action: \"Move to drafts\" was saved instead."
+msgstr ""
+
+#: src/Admin/PostListColumn.php:81 src/Admin/UpcomingListTable.php:73
+msgid "Expires"
+msgstr ""
+
+#: src/Admin/PostListColumn.php:149
+msgid "No expiration date"
+msgstr ""
+
+#. translators: %s: human readable time difference.
+#: src/Admin/PostListColumn.php:160
+msgid "%s ago"
+msgstr ""
+
+#. translators: %s: human readable time difference.
+#: src/Admin/PostListColumn.php:162 src/Admin/UpcomingListTable.php:292
+msgid "in %s"
+msgstr ""
+
+#. translators: %s: site time zone name.
+#: src/Admin/QuickEdit.php:134
+msgid "Site time zone: %s. Clear the field to remove the expiration."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:83 src/Admin/SettingsPage.php:206
+msgid "Expiration settings"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:84
+msgid "Settings"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:119 src/Admin/SettingsPage.php:256
+msgid "Post types"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:128
+msgid "Default action"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:137
+msgid "Notifications"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:144
+msgid "Enable notifications"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:153
+msgid "Advance notice"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:162 src/Admin/SettingsPage.php:339
+msgid "Recipients"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:171
+msgid "Additional e-mail addresses"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:187
+msgid "Retention"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:225
+msgid "Choose which content types can be given an expiration date, and what happens by default when the date is reached."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:234
+msgid "Send an e-mail before a piece of content expires."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:243
+msgid "Every expiration that runs is recorded. Old entries are purged automatically."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:306
+msgid "Send an e-mail before content expires"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:320
+msgid "days before the expiration date (0 disables the notice)."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:332
+msgid "The author of the content"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:333
+msgid "The site administrator"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:334
+msgid "The addresses listed below"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:367
+msgid "one address per line"
+msgstr ""
+
+#: src/Admin/SettingsPage.php:369
+msgid "Invalid addresses are discarded when saving."
+msgstr ""
+
+#: src/Admin/SettingsPage.php:383
+msgid "days of history to keep (0 keeps everything)."
+msgstr ""
+
+#: src/Admin/UpcomingListTable.php:72
+msgid "Type"
+msgstr ""
+
+#: src/Admin/UpcomingListTable.php:74
+msgid "Countdown"
+msgstr ""
+
+#: src/Admin/UpcomingListTable.php:76
+msgid "Queued"
+msgstr ""
+
+#: src/Admin/UpcomingListTable.php:101
+msgid "No expiration is scheduled right now."
+msgstr ""
+
+#: src/Admin/UpcomingListTable.php:207
+msgid "Edit"
+msgstr ""
+
+#: src/Admin/UpcomingListTable.php:213
+msgid "View"
+msgstr ""
+
+#: src/Admin/UpcomingListTable.php:242
+msgid "Apply the expiration action to this content right now?"
+msgstr ""
+
+#: src/Admin/UpcomingListTable.php:243
+msgid "Expire now"
+msgstr ""
+
+#: src/Admin/UpcomingListTable.php:249
+msgid "Remove the expiration date from this content?"
+msgstr ""
+
+#: src/Admin/UpcomingListTable.php:250
+msgid "Cancel expiration"
+msgstr ""
+
+#: src/Admin/UpcomingListTable.php:286
+msgid "Due now"
+msgstr ""
+
+#: src/Admin/UpcomingListTable.php:309
+msgid "Not queued"
+msgstr ""
+
+#: src/Admin/UpcomingPage.php:100 src/Admin/UpcomingPage.php:101
+msgid "Expirations"
+msgstr ""
+
+#: src/Admin/UpcomingPage.php:113 src/Admin/UpcomingPage.php:151
+msgid "Upcoming expirations"
+msgstr ""
+
+#: src/Admin/UpcomingPage.php:114
+msgid "Upcoming"
+msgstr ""
+
+#. translators: %s: site time zone name.
+#: src/Admin/UpcomingPage.php:156
+msgid "All dates are shown in the site time zone (%s)."
+msgstr ""
+
+#: src/Admin/UpcomingPage.php:185 src/Admin/UpcomingPage.php:218
+msgid "You are not allowed to edit this content."
+msgstr ""
+
+#: src/Admin/UpcomingPage.php:191
+msgid "The expiration has been cancelled."
+msgstr ""
+
+#: src/Admin/UpcomingPage.php:224
+msgid "This content has no expiration date."
+msgstr ""
+
+#: src/Admin/UpcomingPage.php:241
+msgid "The expiration has been applied."
+msgstr ""
+
+#: src/Admin/UpcomingPage.php:242
+msgid "The expiration could not be applied."
+msgstr ""
+
+#: src/Admin/UpcomingPage.php:246
+msgid "The expiration runner is unavailable."
+msgstr ""
+
+#: src/Cli/Commands.php:120
+msgid "No content with an expiration date was found."
+msgstr ""
+
+#. translators: %d: post ID.
+#: src/Cli/Commands.php:171 src/Cli/Commands.php:244 src/Cli/Commands.php:303
+msgid "No content found with ID %d."
+msgstr ""
+
+#. translators: %s: user supplied date.
+#: src/Cli/Commands.php:177
+msgid "Could not understand the date \"%s\"."
+msgstr ""
+
+#. translators: 1: action slug, 2: comma separated list of valid slugs.
+#: src/Cli/Commands.php:186
+msgid "Unknown action \"%1$s\". Valid actions: %2$s."
+msgstr ""
+
+#. translators: 1: action slug, 2: comma separated argument names.
+#: src/Cli/Commands.php:200
+msgid "The action \"%1$s\" requires the following arguments: %2$s."
+msgstr ""
+
+#. translators: 1: post ID, 2: formatted date, 3: action slug.
+#: src/Cli/Commands.php:213
+msgid "Content %1$d expires on %2$s, action \"%3$s\"."
+msgstr ""
+
+#. translators: %d: post ID.
+#: src/Cli/Commands.php:248 src/Cli/Commands.php:309
+msgid "Content %d has no expiration date."
+msgstr ""
+
+#. translators: %d: post ID.
+#: src/Cli/Commands.php:254
+msgid "Remove the expiration date of content %d?"
+msgstr ""
+
+#. translators: %d: post ID.
+#: src/Cli/Commands.php:268
+msgid "Expiration date removed from content %d."
+msgstr ""
+
+#. translators: %d: post ID.
+#: src/Cli/Commands.php:313
+msgid "Content %d is not due yet, nothing was run."
+msgstr ""
+
+#. translators: 1: post ID, 2: action slug.
+#: src/Cli/Commands.php:321
+msgid "Run the action \"%2$s\" on content %1$d now? This changes the content."
+msgstr ""
+
+#: src/Cli/Commands.php:350
+msgid "Nothing is due."
+msgstr ""
+
+#. translators: %d: number of posts.
+#: src/Cli/Commands.php:358
+msgid "Run the expiration action on %d piece of content now? This changes the content."
+msgid_plural "Run the expiration action on %d pieces of content now? This changes the content."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Cli/Commands.php:369
+msgid "Running expirations"
+msgstr ""
+
+#. translators: 1: success count, 2: skipped count, 3: failed count.
+#: src/Cli/Commands.php:392
+msgid "Done. %1$d succeeded, %2$d skipped, %3$d failed."
+msgstr ""
+
+#: src/Cli/Commands.php:440
+msgid "No 1.2.5 data to migrate."
+msgstr ""
+
+#. translators: %d: number of posts.
+#: src/Cli/Commands.php:448
+msgid "%d piece of content carries 1.2.5 data."
+msgid_plural "%d pieces of content carry 1.2.5 data."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Cli/Commands.php:454 src/Cli/Commands.php:619
+msgid "Dry run: nothing was written."
+msgstr ""
+
+#: src/Cli/Commands.php:459
+msgid "Migrate this data to the 2.0 storage?"
+msgstr ""
+
+#: src/Cli/Commands.php:473
+msgid "Migrating"
+msgstr ""
+
+#. translators: 1: migrated count, 2: skipped count, 3: failed count.
+#: src/Cli/Commands.php:547
+msgid "Migration finished. %1$d migrated, %2$d skipped, %3$d failed."
+msgstr ""
+
+#: src/Cli/Commands.php:587
+msgid "PublishPress Future was not detected on this site."
+msgstr ""
+
+#: src/Cli/Commands.php:591
+msgid "No PublishPress Future expiration date to import."
+msgstr ""
+
+#. translators: %d: number of posts.
+#: src/Cli/Commands.php:613
+msgid "%d already have a WP Post Expires date and will be skipped unless --overwrite is used."
+msgstr ""
+
+#. translators: %d: number of posts.
+#: src/Cli/Commands.php:627
+msgid "Import %d expiration date from PublishPress Future?"
+msgid_plural "Import %d expiration dates from PublishPress Future?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Cli/Commands.php:638
+msgid "Importing"
+msgstr ""
+
+#. translators: 1: imported count, 2: skipped count, 3: failed count.
+#: src/Cli/Commands.php:656
+msgid "Import finished. %1$d imported, %2$d skipped, %3$d failed."
+msgstr ""
+
+#. translators: %d: number of posts.
+#: src/Cli/Commands.php:696
+msgid "Migration finished, %d piece of content processed."
+msgid_plural "Migration finished, %d pieces of content processed."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: post ID.
+#: src/Cli/Commands.php:715
+msgid "The runner returned no result for content %d."
+msgstr ""
+
+#. translators: %d: post ID.
+#: src/Cli/Commands.php:720
+msgid "Content %d processed."
+msgstr ""
+
+#: src/Cli/Commands.php:754
+msgid "The scheduler is not available, the date was stored but no task was queued."
+msgstr ""
+
+#: src/Cli/Commands.php:814
+msgid "The --args value must be a JSON object."
+msgstr ""
+
+#: src/Cli/Commands.php:871
+msgid "WP Post Expires is not fully loaded, the repository is missing."
+msgstr ""
+
+#: src/Cli/Commands.php:886
+msgid "WP Post Expires is not fully loaded, the settings are missing."
+msgstr ""
+
+#: src/Cli/Commands.php:908
+msgid "WP Post Expires is not fully loaded, the runner is missing."
+msgstr ""
+
+#: src/Domain/Action/CategoryAddAction.php:36 src/Domain/ActionType.php:63
+msgid "Add categories"
+msgstr ""
+
+#. translators: %s: taxonomy slug.
+#: src/Domain/Action/CategoryAddAction.php:53
+#: src/Domain/Action/CategoryRemoveAction.php:53
+#: src/Domain/Action/CategoryReplaceAction.php:53
+msgid "Unknown taxonomy \"%s\"."
+msgstr ""
+
+#: src/Domain/Action/CategoryAddAction.php:62
+#: src/Domain/Action/CategoryRemoveAction.php:62
+#: src/Domain/Action/CategoryReplaceAction.php:62
+msgid "No valid term was configured for this action."
+msgstr ""
+
+#: src/Domain/Action/CategoryAddAction.php:71
+msgid "All configured terms are already assigned."
+msgstr ""
+
+#. translators: %d: number of terms.
+#: src/Domain/Action/CategoryAddAction.php:84
+msgid "%d term added."
+msgid_plural "%d terms added."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Domain/Action/CategoryRemoveAction.php:36 src/Domain/ActionType.php:64
+msgid "Remove categories"
+msgstr ""
+
+#: src/Domain/Action/CategoryRemoveAction.php:71
+msgid "None of the configured terms is assigned."
+msgstr ""
+
+#. translators: %d: number of terms.
+#: src/Domain/Action/CategoryRemoveAction.php:83
+msgid "%d term removed."
+msgid_plural "%d terms removed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Domain/Action/CategoryReplaceAction.php:36 src/Domain/ActionType.php:65
+msgid "Replace categories"
+msgstr ""
+
+#: src/Domain/Action/CategoryReplaceAction.php:73
+msgid "The post already carries exactly the configured terms."
+msgstr ""
+
+#. translators: %d: number of terms.
+#: src/Domain/Action/CategoryReplaceAction.php:86
+msgid "Terms replaced with %d term."
+msgid_plural "Terms replaced with %d terms."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Domain/Action/DeleteAction.php:36 src/Domain/ActionType.php:61
+msgid "Delete permanently"
+msgstr ""
+
+#: src/Domain/Action/DeleteAction.php:53
+msgid "Post no longer exists; nothing to delete."
+msgstr ""
+
+#: src/Domain/Action/DeleteAction.php:59
+msgid "WordPress refused to delete the post."
+msgstr ""
+
+#: src/Domain/Action/DeleteAction.php:62
+msgid "Post deleted permanently."
+msgstr ""
+
+#: src/Domain/Action/DraftAction.php:36 src/Domain/ActionType.php:58
 msgid "Move to drafts"
 msgstr ""
 
-#: wp-post-expires.php:155
-#: wp-post-expires.php:217
+#: src/Domain/Action/DraftAction.php:48
+msgid "Post is already a draft."
+msgstr ""
+
+#: src/Domain/Action/DraftAction.php:63
+msgid "Post moved to drafts."
+msgstr ""
+
+#: src/Domain/Action/GoneAction.php:37 src/Domain/ActionType.php:70
+msgid "Show \"no longer available\" (410)"
+msgstr ""
+
+#: src/Domain/Action/GoneAction.php:53
+msgid "Visitors now see that the content is no longer available."
+msgstr ""
+
+#: src/Domain/Action/PrivateAction.php:36 src/Domain/ActionType.php:60
+msgid "Make private"
+msgstr ""
+
+#: src/Domain/Action/PrivateAction.php:48
+msgid "Post is already private."
+msgstr ""
+
+#: src/Domain/Action/PrivateAction.php:52
+msgid "Post is not published, nothing was changed."
+msgstr ""
+
+#: src/Domain/Action/PrivateAction.php:67
+msgid "Post is now private."
+msgstr ""
+
+#: src/Domain/Action/RedirectAction.php:38 src/Domain/ActionType.php:69
+msgid "Redirect visitors"
+msgstr ""
+
+#: src/Domain/Action/RedirectAction.php:50
+msgid "No valid redirect address was provided."
+msgstr ""
+
+#: src/Domain/Action/RedirectAction.php:58
+msgid "Visitors are now redirected."
+msgstr ""
+
+#: src/Domain/Action/StatusAction.php:43 src/Domain/ActionType.php:62
+msgid "Change status"
+msgstr ""
+
+#: src/Domain/Action/StatusAction.php:57
+msgid "No target status was configured."
+msgstr ""
+
+#. translators: %s: post status slug.
+#: src/Domain/Action/StatusAction.php:66
+msgid "Unknown post status \"%s\"."
+msgstr ""
+
+#. translators: %s: post status slug.
+#: src/Domain/Action/StatusAction.php:76
+msgid "Post already has the status \"%s\"."
+msgstr ""
+
+#. translators: %s: post status slug.
+#: src/Domain/Action/StatusAction.php:97
+msgid "Post status changed to \"%s\"."
+msgstr ""
+
+#: src/Domain/Action/StickAction.php:36 src/Domain/ActionType.php:67
+msgid "Stick to front page"
+msgstr ""
+
+#: src/Domain/Action/StickAction.php:50 src/Domain/Action/UnstickAction.php:48
+msgid "Only standard posts can be sticky."
+msgstr ""
+
+#: src/Domain/Action/StickAction.php:54
+msgid "Post is already sticky."
+msgstr ""
+
+#: src/Domain/Action/StickAction.php:59
+msgid "Post stuck to the front page."
+msgstr ""
+
+#: src/Domain/Action/TitlePrefixAction.php:41 src/Domain/ActionType.php:66
+msgid "Add prefix to title"
+msgstr ""
+
+#: src/Domain/Action/TitlePrefixAction.php:56
+msgid "The prefix is empty, the title was left unchanged."
+msgstr ""
+
+#: src/Domain/Action/TitlePrefixAction.php:60
+msgid "No prefix was configured."
+msgstr ""
+
+#: src/Domain/Action/TitlePrefixAction.php:67
+msgid "Title already starts with the configured prefix."
+msgstr ""
+
+#: src/Domain/Action/TitlePrefixAction.php:82
+msgid "Prefix added to the title."
+msgstr ""
+
+#: src/Domain/Action/TrashAction.php:36 src/Domain/ActionType.php:59
 msgid "Move to trash"
 msgstr ""
 
-#: wp-post-expires.php:161
-msgid "Prefix"
+#: src/Domain/Action/TrashAction.php:48
+msgid "Post is already in the trash."
 msgstr ""
 
-#: wp-post-expires.php:163
-msgid "Prefix for post title"
+#: src/Domain/Action/TrashAction.php:57
+msgid "WordPress refused to trash the post."
 msgstr ""
 
-#: wp-post-expires.php:195
-msgid "Settings posts expires"
+#: src/Domain/Action/TrashAction.php:60
+msgid "Post moved to trash."
 msgstr ""
 
-#: wp-post-expires.php:197
-msgid "Supported post types"
+#: src/Domain/Action/UnstickAction.php:36 src/Domain/ActionType.php:68
+msgid "Unstick from front page"
 msgstr ""
 
-#: wp-post-expires.php:198
-msgid "Action by default"
+#: src/Domain/Action/UnstickAction.php:52
+msgid "Post is not sticky."
 msgstr ""
 
-#: wp-post-expires.php:199
-msgid "Default Expired Item Prefix"
+#: src/Domain/Action/UnstickAction.php:57
+msgid "Post removed from the front page."
 msgstr ""
 
-#: wp-post-expires.php:223
-msgid "Enter the text you would like prepended to expired items."
+#: src/Domain/ExpirationRunner.php:74
+msgid "Post no longer exists."
 msgstr ""
 
-#: wp-post-expires.php:275
+#: src/Domain/ExpirationRunner.php:80
+msgid "Expiration was already applied to this post."
+msgstr ""
+
+#: src/Domain/ExpirationRunner.php:86
+msgid "No expiration date is set for this post."
+msgstr ""
+
+#: src/Domain/ExpirationRunner.php:91
+msgid "Expiration date has not been reached yet."
+msgstr ""
+
+#: src/Domain/ExpirationRunner.php:97
+msgid "Post is in the trash, nothing was changed."
+msgstr ""
+
+#. translators: %s: action slug.
+#: src/Domain/ExpirationRunner.php:108
+msgid "Unknown expiration action \"%s\"."
+msgstr ""
+
+#: src/Domain/ExpirationRunner.php:124
+msgid "Expiration was cancelled by the wppe_should_expire filter."
+msgstr ""
+
+#: src/Health/Module.php:96
+msgid "Every five minutes"
+msgstr ""
+
+#: src/Health/Report.php:75
+msgid "Scheduled tasks for post expiration"
+msgstr ""
+
+#: src/Health/Report.php:79
+msgid "Overdue post expirations"
+msgstr ""
+
+#: src/Health/Report.php:99
+msgid "WordPress scheduled tasks are running late"
+msgstr ""
+
+#. translators: %s: human readable duration.
+#: src/Health/Report.php:102
+msgid "A scheduled task has been waiting for %s. Posts may expire late. Ask your host to call wp-cron.php every few minutes."
+msgstr ""
+
+#: src/Health/Report.php:112
+msgid "WP-Cron is disabled and no task is late"
+msgstr ""
+
+#: src/Health/Report.php:113
+msgid "DISABLE_WP_CRON is set, so your server must call wp-cron.php itself. It appears to be doing so."
+msgstr ""
+
+#: src/Health/Report.php:120
+msgid "Scheduled tasks are running on time"
+msgstr ""
+
+#: src/Health/Report.php:121
+msgid "WordPress can run post expirations as planned."
+msgstr ""
+
+#: src/Health/Report.php:137
+msgid "No post expiration is overdue"
+msgstr ""
+
+#: src/Health/Report.php:138
+msgid "Every post that reached its expiration date has been handled."
+msgstr ""
+
+#: src/Health/Report.php:145
+msgid "Some post expirations are overdue"
+msgstr ""
+
+#: src/Health/Report.php:146
+msgid "They are retried automatically. You can also run them from the Post Expires screens, and check the log there for errors."
+msgstr ""
+
+#. translators: %d: number of items.
+#: src/Health/Report.php:172
+msgid "%d overdue item was processed."
+msgid_plural "%d overdue items were processed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Health/Report.php:191
+msgid "Run overdue now"
+msgstr ""
+
+#. translators: %d: number of items.
+#: src/Health/Report.php:225
+msgid "%d item is past its expiration date and has not expired yet."
+msgid_plural "%d items are past their expiration date and have not expired yet."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Health/Report.php:245
+msgid "Post expiration"
+msgstr ""
+
+#: src/Integration/ExpiredResponse.php:286
+#: src/Integration/ExpiredResponse.php:367
+#: src/Integration/templates/gone.php:45
+msgid "Content no longer available"
+msgstr ""
+
+#: src/Integration/FrontendDisplay.php:158
+msgid "Expired"
+msgstr ""
+
+#: src/Integration/LegacyApi.php:130 src/Notification/Templates.php:316
+#: wp-post-expires.php:210
 msgid "never"
 msgstr ""
+
+#: src/Integration/templates/gone.php:19
+msgid "Sorry, this content is no longer available."
+msgstr ""
+
+#: src/Integration/templates/gone.php:47
+msgid "Back to the home page"
+msgstr ""
+
+#. translators: %d: post ID.
+#: src/Notification/Templates.php:60
+msgid "(no title) #%d"
+msgstr ""
+
+#. translators: 1: site name, 2: post title.
+#: src/Notification/Templates.php:86
+msgid "[%1$s] \"%2$s\" expires soon"
+msgstr ""
+
+#. translators: 1: site name, 2: post title.
+#: src/Notification/Templates.php:89
+msgid "[%1$s] \"%2$s\" has expired"
+msgstr ""
+
+#: src/Notification/Templates.php:202 src/Notification/Templates.php:223
+#: src/Notification/Templates.php:263
+msgid "Hello,"
+msgstr ""
+
+#: src/Notification/Templates.php:204
+msgid "The following content is about to expire on {site_name}:"
+msgstr ""
+
+#: src/Notification/Templates.php:206 src/Notification/Templates.php:227
+msgid "Title: {post_title}"
+msgstr ""
+
+#: src/Notification/Templates.php:207
+msgid "Expires on: {expire_date}"
+msgstr ""
+
+#: src/Notification/Templates.php:208
+msgid "Action to be applied: {action}"
+msgstr ""
+
+#: src/Notification/Templates.php:210 src/Notification/Templates.php:231
+msgid "View: {post_url}"
+msgstr ""
+
+#: src/Notification/Templates.php:211 src/Notification/Templates.php:232
+msgid "Edit: {edit_url}"
+msgstr ""
+
+#: src/Notification/Templates.php:213 src/Notification/Templates.php:281
+msgid "If this date is wrong, change it or remove it from the edit screen."
+msgstr ""
+
+#: src/Notification/Templates.php:215 src/Notification/Templates.php:234
+#: src/Notification/Templates.php:286
+msgid "This message was sent automatically by WP Post Expires."
+msgstr ""
+
+#: src/Notification/Templates.php:225
+msgid "The following content has expired on {site_name}:"
+msgstr ""
+
+#: src/Notification/Templates.php:228
+msgid "Expired on: {expire_date}"
+msgstr ""
+
+#: src/Notification/Templates.php:229
+msgid "Action applied: {action}"
+msgstr ""
+
+#: src/Notification/Templates.php:249
+msgid "The following content is about to expire on <strong>{site_name}</strong>:"
+msgstr ""
+
+#: src/Notification/Templates.php:250
+msgid "The following content has expired on <strong>{site_name}</strong>:"
+msgstr ""
+
+#: src/Notification/Templates.php:253
+msgid "Expires on"
+msgstr ""
+
+#: src/Notification/Templates.php:254
+msgid "Expired on"
+msgstr ""
+
+#: src/Notification/Templates.php:257
+msgid "Action to be applied"
+msgstr ""
+
+#: src/Notification/Templates.php:258
+msgid "Action applied"
+msgstr ""
+
+#: src/Notification/Templates.php:273
+msgid "View content"
+msgstr ""
+
+#: src/Notification/Templates.php:276
+msgid "Edit content"
+msgstr ""
+
+#: src/Notification/Templates.php:300
+msgid "None"
+msgstr ""
+
+#: src/Pro/Renewal/Endpoint.php:74
+msgid "Date extended"
+msgstr ""
+
+#. translators: %s: date and time.
+#: src/Pro/Renewal/Endpoint.php:78
+msgid "The new expiration date is %s. You can close this page."
+msgstr ""
+
+#. translators: 1: content title, 2: number of days.
+#: src/Pro/Renewal/Endpoint.php:104
+msgid "Extend \"%1$s\" by %2$d day?"
+msgid_plural "Extend \"%1$s\" by %2$d days?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Pro/Renewal/Endpoint.php:111
+msgid "Extend the expiration date"
+msgstr ""
+
+#: src/Pro/Renewal/Endpoint.php:115
+msgid "Confirm"
+msgstr ""
+
+#: src/Pro/Renewal/Endpoint.php:128
+msgid "Link not valid"
+msgstr ""
+
+#: src/Pro/Renewal/Endpoint.php:129
+msgid "This link is no longer valid. To change the date, sign in to the site or contact its administrator."
+msgstr ""
+
+#. translators: %d: number of days.
+#: src/Pro/Renewal/Module.php:103
+msgid "Extend by %d day"
+msgid_plural "Extend by %d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Pro/Renewal/Module.php:106
+msgid "Anyone who has this link can use it: do not forward this message."
+msgstr ""
+
+#: src/Pro/Renewal/Renewer.php:94
+msgid "Extended through a renewal link."
+msgstr ""
+
+#: src/Pro/Renewal/SettingsPage.php:38 src/Pro/Renewal/SettingsPage.php:88
+msgid "Renewal by e-mail"
+msgstr ""
+
+#: src/Pro/Renewal/SettingsPage.php:39
+msgid "Renewal"
+msgstr ""
+
+#: src/Pro/Renewal/SettingsPage.php:53
+msgid "You are not allowed to change these settings."
+msgstr ""
+
+#: src/Pro/Renewal/SettingsPage.php:91
+msgid "Settings saved."
+msgstr ""
+
+#: src/Pro/Renewal/SettingsPage.php:94
+msgid "The reminder sent before expiration gets a link that extends the date without signing in. Reminders must be enabled in the Settings screen."
+msgstr ""
+
+#: src/Pro/Renewal/SettingsPage.php:102
+msgid "Renewal links"
+msgstr ""
+
+#: src/Pro/Renewal/SettingsPage.php:105
+msgid "Add a renewal link to reminders"
+msgstr ""
+
+#: src/Pro/Renewal/SettingsPage.php:109
+msgid "Days added per renewal"
+msgstr ""
+
+#: src/Pro/Renewal/SettingsPage.php:110
+msgid "Maximum renewals per content"
+msgstr ""
+
+#: src/Pro/Renewal/SettingsPage.php:111
+msgid "Link validity in days (never past the expiration date)"
+msgstr ""
+
+#: src/Pro/Renewal/SettingsPage.php:127
+msgid "Who receives the link"
+msgstr ""
+
+#: src/Pro/Renewal/SettingsPage.php:130
+msgid "The content author only"
+msgstr ""
+
+#: src/Pro/Renewal/SettingsPage.php:132
+msgid "Every reminder recipient"
+msgstr ""
+
+#: src/Pro/Renewal/SettingsPage.php:133
+msgid "The author must be one of the reminder recipients. Anyone who has the link can use it."
+msgstr ""
+
+#: src/Pro/Rules/Page.php:84 src/Pro/Rules/Page.php:85
+#: src/Pro/Rules/Page.php:149
+msgid "Automatic rules"
+msgstr ""
+
+#: src/Pro/Rules/Page.php:151
+msgid "A rule gives an expiration date to content when it is published. A date you set or remove by hand always wins. A rule limited to a term wins over a rule for the whole content type; otherwise the oldest rule applies."
+msgstr ""
+
+#: src/Pro/Rules/Page.php:156 src/Pro/Rules/Page.php:236
+msgid "Content type"
+msgstr ""
+
+#: src/Pro/Rules/Page.php:157
+msgid "Term"
+msgstr ""
+
+#: src/Pro/Rules/Page.php:158 src/Pro/Rules/Page.php:261
+msgid "Days after publication"
+msgstr ""
+
+#: src/Pro/Rules/Page.php:160
+msgid "Manage"
+msgstr ""
+
+#: src/Pro/Rules/Page.php:165
+msgid "No rule yet."
+msgstr ""
+
+#: src/Pro/Rules/Page.php:177 src/Pro/Rules/Page.php:255
+msgid "All"
+msgstr ""
+
+#: src/Pro/Rules/Page.php:179
+msgid "Deleted term"
+msgstr ""
+
+#: src/Pro/Rules/Page.php:196
+msgid "Include content already past the deadline (the action runs immediately)"
+msgstr ""
+
+#: src/Pro/Rules/Page.php:197
+msgid "Apply to existing content"
+msgstr ""
+
+#: src/Pro/Rules/Page.php:200
+msgid "Delete rule"
+msgstr ""
+
+#: src/Pro/Rules/Page.php:208
+msgid "Add a rule"
+msgstr ""
+
+#: src/Pro/Rules/Page.php:252
+msgid "Only with this term (optional)"
+msgstr ""
+
+#: src/Pro/Rules/Page.php:300
+msgid "Add rule"
+msgstr ""
+
+#: src/Pro/Rules/Page.php:414
+msgid "Rule added."
+msgstr ""
+
+#: src/Pro/Rules/Page.php:415
+msgid "Rule deleted. Dates already set are kept."
+msgstr ""
+
+#: src/Pro/Rules/Page.php:416
+msgid "The rule is being applied to existing content in the background."
+msgstr ""
+
+#: src/Pro/Rules/Page.php:419 src/Pro/Rules/Rules.php:127
+msgid "Choose a content type that has expiration enabled."
+msgstr ""
+
+#: src/Pro/Rules/Page.php:420 src/Pro/Rules/Rules.php:140
+msgid "This term does not belong to the chosen content type."
+msgstr ""
+
+#: src/Pro/Rules/Page.php:421 src/Pro/Rules/Rules.php:148
+msgid "Enter a number of days, at least 1."
+msgstr ""
+
+#: src/Pro/Rules/Page.php:422 src/Pro/Rules/Rules.php:154
+msgid "Choose an action."
+msgstr ""
+
+#: src/Pro/Rules/Page.php:423 src/Pro/Rules/Rules.php:233
+msgid "Choose terms from a single taxonomy of this content type."
+msgstr ""
+
+#: src/Pro/Rules/Page.php:424 src/Pro/Rules/Rules.php:253
+#: src/Pro/Rules/Rules.php:280
+msgid "Enter a destination address starting with http://, https:// or /."
+msgstr ""
+
+#: src/Pro/Rules/Page.php:427
+msgid "The rule could not be saved."
+msgstr ""
+
+#: src/Pro/Rules/Page.php:444
+msgid "You are not allowed to manage automatic rules."
+msgstr ""
+
+#: src/Pro/Rules/Rules.php:240
+msgid "Choose at least one category."
+msgstr ""
+
+#: src/Pro/Rules/Rules.php:266
+msgid "Choose a status."
+msgstr ""
+
+#: src/Pro/Rules/Rules.php:271
+msgid "A setting required by this action is empty."
+msgstr ""
+
+#: src/Pro/Traffic/Report.php:44 src/Pro/Traffic/Report.php:45
+#: src/Pro/Traffic/Report.php:73
+msgid "Expired traffic"
+msgstr ""
+
+#: src/Pro/Traffic/Report.php:59
+msgid "You are not allowed to view this page."
+msgstr ""
+
+#: src/Pro/Traffic/Report.php:74
+msgid "Addresses of expired content that visitors still open. Consider redirecting the busiest ones. Only daily totals are stored: no IP address, cookie or browser details. Robots and logged-in editors are not counted."
+msgstr ""
+
+#. translators: %d: number of days.
+#: src/Pro/Traffic/Report.php:83
+msgid "Last %d days"
+msgstr ""
+
+#: src/Pro/Traffic/Report.php:101
+msgid "Export CSV"
+msgstr ""
+
+#: src/Pro/Traffic/Report.php:105
+msgid "Address"
+msgstr ""
+
+#: src/Pro/Traffic/Report.php:107
+msgid "Visits"
+msgstr ""
+
+#: src/Pro/Traffic/Report.php:108
+msgid "Last visit"
+msgstr ""
+
+#: src/Pro/Traffic/Report.php:112
+msgid "No visits to expired content in this period."
+msgstr ""
+
+#: src/Pro/Traffic/Report.php:141
+msgid "You are not allowed to export this data."
+msgstr ""
+
+#: src/Pro/WooCommerce/AbstractProductAction.php:32
+msgid "This action only applies to WooCommerce products."
+msgstr ""
+
+#: src/Pro/WooCommerce/AbstractProductAction.php:36
+msgid "WooCommerce is not active."
+msgstr ""
+
+#: src/Pro/WooCommerce/AbstractProductAction.php:42
+msgid "Product could not be loaded."
+msgstr ""
+
+#: src/Pro/WooCommerce/EndSaleAction.php:38
+msgid "End the sale (remove sale price)"
+msgstr ""
+
+#: src/Pro/WooCommerce/EndSaleAction.php:74
+msgid "Product is not on sale."
+msgstr ""
+
+#: src/Pro/WooCommerce/EndSaleAction.php:82
+msgid "Sale ended."
+msgstr ""
+
+#: src/Pro/WooCommerce/HideFromCatalogAction.php:38
+msgid "Hide product from catalog"
+msgstr ""
+
+#: src/Pro/WooCommerce/HideFromCatalogAction.php:49
+msgid "Product is already hidden from the catalog."
+msgstr ""
+
+#: src/Pro/WooCommerce/HideFromCatalogAction.php:55
+msgid "Product hidden from the catalog."
+msgstr ""
+
+#: src/Pro/WooCommerce/OutOfStockAction.php:41
+msgid "Mark product out of stock"
+msgstr ""
+
+#: src/Pro/WooCommerce/OutOfStockAction.php:53
+msgid "This product type has no stock of its own."
+msgstr ""
+
+#: src/Pro/WooCommerce/OutOfStockAction.php:76
+msgid "Product is already out of stock."
+msgstr ""
+
+#: src/Pro/WooCommerce/OutOfStockAction.php:79
+msgid "Product marked out of stock."
+msgstr ""
+
+#. translators: %s: current PHP version.
+#: wp-post-expires.php:56
+msgid "WP Post Expires requires PHP 7.4 or newer. This site runs PHP %s, so the plugin stays inactive."
+msgstr ""
+
+#: src/Upsell/Module.php
+msgid "Go Pro"
+msgstr ""
+
+#: src/Upsell/Module.php
+msgid "Get Pro"
+msgstr ""
+
+#: src/Upsell/Module.php
+msgid "See Pro"
+msgstr ""
+
+#: src/Upsell/Module.php
+msgid "Do not show again"
+msgstr ""
+
+#: src/Upsell/Module.php
+msgid "One-click renewal by e-mail"
+msgstr ""
+
+#: src/Upsell/Module.php
+msgid "WooCommerce actions"
+msgstr ""
+
+#: src/Upsell/Module.php
+msgid "Expired traffic report"
+msgstr ""
+
+#: src/Upsell/Module.php
+msgid "New content gets its expiration date on publication. Nothing to remember."
+msgstr ""
+
+#: src/Upsell/Module.php
+msgid "Authors extend a date from the reminder, without logging in."
+msgstr ""
+
+#: src/Upsell/Module.php
+msgid "End a sale, hide a product or mark it out of stock on a date."
+msgstr ""
+
+#: src/Upsell/Module.php
+msgid "See which expired pages visitors still open, and redirect them."
+msgstr ""
+
+#: src/Upsell/Module.php
+msgid "Stop managing dates by hand"
+msgstr ""
+
+#: src/Upsell/Module.php
+msgid "Everything you use today stays free. Pro adds:"
+msgstr ""
+
+#: src/Upsell/Module.php
+msgid "After payment, upload the Pro file under Plugins, Add New. Your dates and settings are kept."
+msgstr ""
+
+#: src/Upsell/Module.php
+msgid "Your reminders warn, but postponing a date still means logging in. With Pro, one click in the e-mail is enough."
+msgstr ""
+
+#. translators: %d: number of published items.
+#: src/Upsell/Module.php
+msgid "%d published item will stay online forever: it has no expiration date. With Pro rules, new content gets one automatically."
+msgid_plural "%d published items will stay online forever: they have no expiration date. With Pro rules, new content gets one automatically."
+msgstr[0] ""
+msgstr[1] ""
