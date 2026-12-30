@@ -117,13 +117,9 @@ final class QuickEdit {
 					/>
 				</label>
 				<label class="wppe-quick-edit__field" for="wppe-quick-action">
-					<span class="title"><?php esc_html_e( 'Action', 'wp-post-expires' ); ?></span>
+					<span class="title"><?php esc_html_e( 'Then', 'wp-post-expires' ); ?></span>
 					<select id="wppe-quick-action" name="wppe_action" class="wppe-action">
-						<?php foreach ( MetaBox::actionLabels() as $slug => $label ) : ?>
-							<option value="<?php echo esc_attr( (string) $slug ); ?>" <?php selected( $default_action, (string) $slug ); ?>>
-								<?php echo esc_html( (string) $label ); ?>
-							</option>
-						<?php endforeach; ?>
+						<?php Layout::actionOptions( (string) $default_action ); ?>
 					</select>
 				</label>
 				<?php MetaBox::renderArgFields( 'wppe-quick', 'wppe_args', array() ); ?>
@@ -131,7 +127,7 @@ final class QuickEdit {
 					<?php
 					printf(
 						/* translators: %s: site time zone name. */
-						esc_html__( 'Site time zone: %s. Clear the field to remove the expiration.', 'wp-post-expires' ),
+						esc_html__( 'Site time zone: %s. Empty the date to remove the expiration.', 'wp-post-expires' ),
 						esc_html( MetaBox::timezoneLabel() )
 					);
 					?>

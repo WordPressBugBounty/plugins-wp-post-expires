@@ -13,6 +13,7 @@ declare( strict_types=1 );
 
 namespace WPPostExpires\Upsell;
 
+use WPPostExpires\Admin\Layout;
 use WPPostExpires\Admin\SettingsPage;
 use WPPostExpires\Admin\UpcomingPage;
 use WPPostExpires\Plugin;
@@ -59,6 +60,7 @@ final class Module {
 
 		add_action( 'admin_menu', array( $module, 'menu' ), 99 );
 		add_action( 'wppe_screen_footer', array( $module, 'hint' ) );
+		add_filter( 'wppe_header_cta', array( $module, 'headerCta' ) );
 		add_action( 'admin_post_' . self::DISMISS, array( $module, 'dismiss' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( WPPE_FILE ), array( $module, 'actionLinks' ) );
 	}
@@ -91,6 +93,23 @@ final class Module {
 	public function inDashboard(): bool {
 		$url = $this->url();
 		return '' !== $url && 0 === strpos( $url, admin_url() );
+	}
+
+	/**
+	 * Discreet link in the header of the plugin screens.
+	 *
+	 * @param mixed $cta Current value.
+	 * @return array<string,string>
+	 */
+	public function headerCta( $cta ): array {
+		if ( '' === $this->url() || ! current_user_can( self::CAPABILITY ) ) {
+			return is_array( $cta ) ? $cta : array();
+		}
+
+		return array(
+			'url'   => $this->inDashboard() ? $this->url() : admin_url( 'admin.php?page=' . self::SLUG ),
+			'label' => __( 'See what Pro adds', 'wp-post-expires' ),
+		);
 	}
 
 	/**
@@ -149,21 +168,20 @@ final class Module {
 			__( 'WooCommerce actions', 'wp-post-expires' )      => __( 'End a sale, hide a product or mark it out of stock on a date.', 'wp-post-expires' ),
 			__( 'Expired traffic report', 'wp-post-expires' )   => __( 'See which expired pages visitors still open, and redirect them.', 'wp-post-expires' ),
 		);
+		Layout::open( self::SLUG, __( 'Stop managing dates by hand', 'wp-post-expires' ), __( 'Everything you use today stays free. Pro adds:', 'wp-post-expires' ) );
 		?>
-		<div class="wrap wppe-wrap">
-			<h1><?php esc_html_e( 'Stop managing dates by hand', 'wp-post-expires' ); ?></h1>
-			<p><?php esc_html_e( 'Everything you use today stays free. Pro adds:', 'wp-post-expires' ); ?></p>
-			<table class="widefat striped" style="max-width:760px">
-				<tbody>
-				<?php foreach ( $features as $name => $text ) : ?>
-					<tr><th scope="row"><strong><?php echo esc_html( $name ); ?></strong></th><td><?php echo esc_html( $text ); ?></td></tr>
-				<?php endforeach; ?>
-				</tbody>
-			</table>
-			<p><a class="button button-primary button-hero" href="<?php echo esc_url( $this->url() ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Get Pro', 'wp-post-expires' ); ?></a></p>
-			<p class="description"><?php esc_html_e( 'After payment, upload the Pro file under Plugins, Add New. Your dates and settings are kept.', 'wp-post-expires' ); ?></p>
-		</div>
+		<ul class="wppe-features">
+			<?php foreach ( $features as $name => $text ) : ?>
+				<li class="wppe-card wppe-feature">
+					<h2 class="wppe-card__title"><?php echo esc_html( $name ); ?></h2>
+					<p><?php echo esc_html( $text ); ?></p>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+		<p><a class="button button-primary button-hero" href="<?php echo esc_url( $this->url() ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Get Pro', 'wp-post-expires' ); ?><span class="screen-reader-text"> <?php esc_html_e( '(opens in a new tab)', 'wp-post-expires' ); ?></span></a></p>
+		<p class="description"><?php esc_html_e( 'After payment, upload the Pro file under Plugins, Add New. Your dates and settings are kept.', 'wp-post-expires' ); ?></p>
 		<?php
+		Layout::close();
 	}
 
 	/**
@@ -234,13 +252,14 @@ final class Module {
 
 		$hide = wp_nonce_url( admin_url( 'admin-post.php?action=' . self::DISMISS . '&hint=' . $key ), self::DISMISS );
 		?>
-		<div class="card wppe-pro-hint">
-			<p><?php echo esc_html( $text ); ?></p>
-			<p>
-				<a class="button button-primary" href="<?php echo esc_url( $this->inDashboard() ? $this->url() : admin_url( 'admin.php?page=' . self::SLUG ) ); ?>"><?php esc_html_e( 'See Pro', 'wp-post-expires' ); ?></a>
-				<a class="button-link" href="<?php echo esc_url( $hide ); ?>"><?php esc_html_e( 'Do not show again', 'wp-post-expires' ); ?></a>
+		<aside class="wppe-pro-hint" aria-label="<?php esc_attr_e( 'WP Post Expires Pro', 'wp-post-expires' ); ?>">
+			<span class="wppe-pill wppe-pill--pro" aria-hidden="true"><?php esc_html_e( 'Pro', 'wp-post-expires' ); ?></span>
+			<p class="wppe-pro-hint__text"><?php echo esc_html( $text ); ?></p>
+			<p class="wppe-pro-hint__actions">
+				<a class="button" href="<?php echo esc_url( $this->inDashboard() ? $this->url() : admin_url( 'admin.php?page=' . self::SLUG ) ); ?>"><?php esc_html_e( 'See Pro', 'wp-post-expires' ); ?></a>
+				<a class="wppe-link-muted" href="<?php echo esc_url( $hide ); ?>"><?php esc_html_e( 'Do not show again', 'wp-post-expires' ); ?></a>
 			</p>
-		</div>
+		</aside>
 		<?php
 	}
 

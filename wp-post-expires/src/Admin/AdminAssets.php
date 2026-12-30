@@ -36,6 +36,9 @@ final class AdminAssets {
 	/** Bulk edit script handle. */
 	const SCRIPT_BULK_EDIT = 'wppe-bulk-edit';
 
+	/** Shared date helpers handle. */
+	const SCRIPT_SHARED = 'wppe-shared';
+
 	/**
 	 * Settings service.
 	 *
@@ -87,6 +90,8 @@ final class AdminAssets {
 	 * @return void
 	 */
 	public function enqueue( $hook ): void {
+		wp_register_script( self::SCRIPT_SHARED, $this->url( 'assets/js/shared.js' ), array(), $this->version(), true );
+
 		$hook   = (string) $hook;
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 
@@ -98,7 +103,8 @@ final class AdminAssets {
 			)
 		);
 
-		if ( in_array( $hook, $plugin_hooks, true ) ) {
+		// Every screen of the plugin menu (Pro screens included) shares the header styles.
+		if ( in_array( $hook, $plugin_hooks, true ) || false !== strpos( $hook, '_page_wppe-' ) || 'toplevel_page_' . UpcomingPage::SLUG === $hook ) {
 			$this->enqueueStyle();
 
 			// Confirmation of the destructive row actions lives in this file.
@@ -168,6 +174,7 @@ final class AdminAssets {
 			self::SCRIPT_EDITOR,
 			$this->url( 'assets/js/editor.js' ),
 			array(
+				self::SCRIPT_SHARED,
 				'wp-plugins',
 				'wp-edit-post',
 				'wp-element',
@@ -180,8 +187,7 @@ final class AdminAssets {
 			true
 		);
 
-		$this->attachData( self::SCRIPT_EDITOR );
-		$this->setTranslations( self::SCRIPT_EDITOR );
+		$this->attachData( self::SCRIPT_SHARED );
 	}
 
 	/**
@@ -193,13 +199,12 @@ final class AdminAssets {
 		wp_enqueue_script(
 			self::SCRIPT_CLASSIC,
 			$this->url( 'assets/js/classic.js' ),
-			array(),
+			array( self::SCRIPT_SHARED ),
 			$this->version(),
 			true
 		);
 
-		$this->attachData( self::SCRIPT_CLASSIC );
-		$this->setTranslations( self::SCRIPT_CLASSIC );
+		$this->attachData( self::SCRIPT_SHARED );
 	}
 
 	/**
@@ -244,12 +249,63 @@ final class AdminAssets {
 			'timezone'      => MetaBox::timezoneLabel(),
 			'postTypes'     => array_values( $this->expirations->supportedPostTypes() ),
 			'column'        => PostListColumn::COLUMN,
+			'groups'        => Presenter::groupActions( MetaBox::actionLabels() ),
+			'sentences'     => Presenter::sentences(),
+			'icons'         => self::icons(),
+			'siteNow'       => MetaBox::utcToWire( time() ),
+			'locale'        => str_replace( '_', '-', (string) get_user_locale() ),
+			'strings'       => self::strings(),
 		);
 
 		wp_add_inline_script(
 			$handle,
 			'window.wppeAdmin = window.wppeAdmin || ' . wp_json_encode( $data ) . ';',
 			'before'
+		);
+	}
+
+	/**
+	 * Dashicon of every registered action.
+	 *
+	 * @return array<string,string>
+	 */
+	private static function icons(): array {
+		$icons = array();
+
+		foreach ( array_keys( MetaBox::actionLabels() ) as $slug ) {
+			$icons[ (string) $slug ] = Presenter::actionIcon( (string) $slug );
+		}
+
+		return $icons;
+	}
+
+	/**
+	 * Strings of the editor scripts, translated by PHP so that no JSON
+	 * translation file is required.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function strings(): array {
+		return array(
+			'panel'          => __( 'Expiration', 'wp-post-expires' ),
+			'date'           => __( 'Expires on', 'wp-post-expires' ),
+			/* translators: %s: site time zone name. */
+			'timezone'       => sprintf( __( 'Site time zone: %s.', 'wp-post-expires' ), MetaBox::timezoneLabel() ),
+			'action'         => __( 'When the date is reached', 'wp-post-expires' ),
+			'shortcuts'      => __( 'Date shortcuts', 'wp-post-expires' ),
+			'shortcut_week'  => __( 'In 1 week', 'wp-post-expires' ),
+			'shortcut_month' => __( 'In 1 month', 'wp-post-expires' ),
+			'shortcut_eom'   => __( 'End of month', 'wp-post-expires' ),
+			'remove'         => __( 'Remove the date', 'wp-post-expires' ),
+			'none'           => __( 'No expiration date: this content stays online as it is.', 'wp-post-expires' ),
+			'never'          => __( 'Never', 'wp-post-expires' ),
+			'expires'        => __( 'Expires', 'wp-post-expires' ),
+			'past'           => __( 'This date is in the past: if the expiration has not run yet, it will run as soon as you save.', 'wp-post-expires' ),
+			'past_short'     => __( 'Date passed', 'wp-post-expires' ),
+			/* translators: 1: what will happen, such as "This content will be moved to drafts". 2: date and time. */
+			'summary'        => __( '%1$s on %2$s.', 'wp-post-expires' ),
+			/* translators: %s: name of the expiration action. */
+			'generic'        => __( 'This content will get the action "%s"', 'wp-post-expires' ),
 		);
 	}
 

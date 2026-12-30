@@ -136,11 +136,11 @@ final class BulkEdit {
 				<span class="title"><?php esc_html_e( 'Expiration', 'wp-post-expires' ); ?></span>
 
 				<label class="wppe-bulk-edit__field" for="wppe-bulk-mode">
-					<span class="title"><?php esc_html_e( 'Operation', 'wp-post-expires' ); ?></span>
+					<span class="title"><?php esc_html_e( 'Change', 'wp-post-expires' ); ?></span>
 					<select id="wppe-bulk-mode" name="wppe_bulk_mode">
 						<option value="<?php echo esc_attr( self::MODE_NONE ); ?>"><?php esc_html_e( '— No change —', 'wp-post-expires' ); ?></option>
 						<option value="<?php echo esc_attr( self::MODE_SET ); ?>"><?php esc_html_e( 'Set an expiration date', 'wp-post-expires' ); ?></option>
-						<option value="<?php echo esc_attr( self::MODE_SHIFT ); ?>"><?php esc_html_e( 'Shift existing dates by N days', 'wp-post-expires' ); ?></option>
+						<option value="<?php echo esc_attr( self::MODE_SHIFT ); ?>"><?php esc_html_e( 'Move existing dates earlier or later', 'wp-post-expires' ); ?></option>
 						<option value="<?php echo esc_attr( self::MODE_CLEAR ); ?>"><?php esc_html_e( 'Remove the expiration date', 'wp-post-expires' ); ?></option>
 					</select>
 				</label>
@@ -151,13 +151,9 @@ final class BulkEdit {
 				</label>
 
 				<label class="wppe-bulk-edit__field" for="wppe-bulk-action" data-wppe-bulk-field="<?php echo esc_attr( self::MODE_SET ); ?>" hidden>
-					<span class="title"><?php esc_html_e( 'Action', 'wp-post-expires' ); ?></span>
+					<span class="title"><?php esc_html_e( 'Then', 'wp-post-expires' ); ?></span>
 					<select id="wppe-bulk-action" name="wppe_action" class="wppe-action">
-						<?php foreach ( MetaBox::actionLabels() as $slug => $label ) : ?>
-							<option value="<?php echo esc_attr( (string) $slug ); ?>" <?php selected( $default_action, (string) $slug ); ?>>
-								<?php echo esc_html( (string) $label ); ?>
-							</option>
-						<?php endforeach; ?>
+						<?php Layout::actionOptions( (string) $default_action ); ?>
 					</select>
 				</label>
 
@@ -165,7 +161,8 @@ final class BulkEdit {
 
 				<label class="wppe-bulk-edit__field" for="wppe-bulk-days" data-wppe-bulk-field="<?php echo esc_attr( self::MODE_SHIFT ); ?>" hidden>
 					<span class="title"><?php esc_html_e( 'Days', 'wp-post-expires' ); ?></span>
-					<input type="number" id="wppe-bulk-days" name="wppe_shift_days" step="1" min="-3650" max="3650" value="0" />
+					<input type="number" id="wppe-bulk-days" name="wppe_shift_days" step="1" min="-3650" max="3650" value="0" aria-describedby="wppe-bulk-days-help" />
+					<span class="description" id="wppe-bulk-days-help"><?php esc_html_e( 'Positive to postpone, negative to bring forward.', 'wp-post-expires' ); ?></span>
 				</label>
 
 				<p class="description wppe-bulk-edit__help" role="status">

@@ -89,7 +89,7 @@ final class LogPage {
 	public function registerMenu(): void {
 		$hook = add_submenu_page(
 			UpcomingPage::SLUG,
-			__( 'Expiration log', 'wp-post-expires' ),
+			__( 'Activity log', 'wp-post-expires' ),
 			__( 'Log', 'wp-post-expires' ),
 			self::CAPABILITY,
 			self::SLUG,
@@ -138,16 +138,77 @@ final class LogPage {
 			),
 			self::EXPORT_ACTION
 		);
+
+		$actions = sprintf(
+			'<a href="%1$s" class="button"><span class="dashicons dashicons-download" aria-hidden="true"></span> %2$s</a>',
+			esc_url( $export_url ),
+			esc_html__( 'Export as CSV', 'wp-post-expires' )
+		);
+
+		Layout::open( self::SLUG, __( 'Activity log', 'wp-post-expires' ), __( 'Everything the plugin did, newest first: what changed, when, and whether it worked.', 'wp-post-expires' ), $actions );
+		$this->renderStatusTabs();
 		?>
-		<div class="wrap wppe-wrap">
-			<h1 class="wp-heading-inline"><?php esc_html_e( 'Expiration log', 'wp-post-expires' ); ?></h1>
-			<a href="<?php echo esc_url( $export_url ); ?>" class="page-title-action"><?php esc_html_e( 'Export as CSV', 'wp-post-expires' ); ?></a>
-			<hr class="wp-header-end" />
-			<form method="get" class="wppe-table-form">
-				<input type="hidden" name="page" value="<?php echo esc_attr( self::SLUG ); ?>" />
-				<?php $this->table->display(); ?>
-			</form>
-		</div>
+		<form method="get" class="wppe-table-form wppe-log-table">
+			<input type="hidden" name="page" value="<?php echo esc_attr( self::SLUG ); ?>" />
+			<?php
+			$status = LogListTable::requestStatus();
+
+			if ( '' !== $status ) {
+				echo '<input type="hidden" name="wppe_status" value="' . esc_attr( $status ) . '" />';
+			}
+
+			$this->table->display();
+			?>
+		</form>
+		<?php
+		Layout::close();
+	}
+
+	/**
+	 * Status chips with their counts, for the current action and period.
+	 *
+	 * @return void
+	 */
+	private function renderStatusTabs(): void {
+		$args    = LogListTable::requestArgs();
+		$period  = LogListTable::requestPeriod();
+		$current = LogListTable::requestStatus();
+		$base    = array();
+
+		unset( $args['status'], $args['order'] );
+
+		if ( $period > 0 ) {
+			$args['since']       = time() - ( $period * DAY_IN_SECONDS );
+			$base['wppe_period'] = $period;
+		}
+
+		if ( ! empty( $args['action'] ) ) {
+			$base['wppe_action_filter'] = (string) $args['action'];
+		}
+
+		$tabs = array(
+			''                                  => array( __( 'All', 'wp-post-expires' ), '' ),
+			\WPPostExpires\Domain\Result::SUCCESS => array( __( 'Done', 'wp-post-expires' ), 'yes-alt' ),
+			\WPPostExpires\Domain\Result::SKIPPED => array( __( 'Skipped', 'wp-post-expires' ), 'minus' ),
+			\WPPostExpires\Domain\Result::FAILED  => array( __( 'Failed', 'wp-post-expires' ), 'warning' ),
+		);
+		?>
+		<nav class="wppe-chips wppe-chips--log" aria-label="<?php esc_attr_e( 'Filter by result', 'wp-post-expires' ); ?>">
+			<?php
+			foreach ( $tabs as $status => $tab ) :
+				$count = (int) $this->log->count( '' === $status ? $args : array_merge( $args, array( 'status' => $status ) ) );
+				$url   = add_query_arg( array_merge( array( 'page' => self::SLUG ), $base, '' === $status ? array() : array( 'wppe_status' => $status ) ), admin_url( 'admin.php' ) );
+				$class = 'wppe-chip' . ( $current === $status ? ' is-active' : '' ) . ( \WPPostExpires\Domain\Result::FAILED === $status && $count > 0 ? ' wppe-chip--critical' : '' );
+				?>
+				<a class="<?php echo esc_attr( $class ); ?>" href="<?php echo esc_url( $url ); ?>"<?php echo $current === $status ? ' aria-current="true"' : ''; ?>>
+					<?php if ( '' !== $tab[1] ) : ?>
+						<span class="dashicons dashicons-<?php echo esc_attr( $tab[1] ); ?>" aria-hidden="true"></span>
+					<?php endif; ?>
+					<?php echo esc_html( $tab[0] ); ?>
+					<span class="wppe-chip__count"><?php echo esc_html( number_format_i18n( $count ) ); ?></span>
+				</a>
+			<?php endforeach; ?>
+		</nav>
 		<?php
 	}
 

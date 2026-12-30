@@ -206,7 +206,7 @@ final class AdminNotices {
 		);
 
 		printf(
-			'<div class="notice notice-%1$s wppe-notice"><p role="status">%2$s</p><p><a class="button button-secondary" href="%3$s">%4$s</a></p></div>',
+			'<div class="notice notice-%1$s wppe-notice wppe-notice--permanent"><p role="status">%2$s</p><p><a class="wppe-link-muted" href="%3$s">%4$s</a></p></div>',
 			esc_attr( $type ),
 			wp_kses_post( $message ),
 			esc_url( $url ),

@@ -137,7 +137,7 @@ final class MetaBox {
 
 		( new PostListColumn( $expirations ) )->hooks();
 		( new QuickEdit( $settings, $expirations, $scheduler ) )->hooks();
-		( new UpcomingPage( $expirations, $scheduler ) )->hooks();
+		( new UpcomingPage( $expirations, $scheduler, $log instanceof \WPPostExpires\Repository\LogRepository ? $log : null ) )->hooks();
 		( new SettingsPage( $settings ) )->hooks();
 		( new AdminAssets( $settings, $expirations ) )->hooks();
 		( new AdminNotices( $settings, $expirations, $scheduler ) )->hooks();
@@ -329,7 +329,7 @@ final class MetaBox {
 			array( $this, 'render' ),
 			$post_types,
 			'side',
-			'default',
+			'high',
 			array( '__back_compat_meta_box' => true )
 		);
 	}
@@ -351,11 +351,22 @@ final class MetaBox {
 		$args  = $expiration->args();
 		$value = self::utcToWire( $expiration->timestamp() );
 
+		$timestamp = $expiration->timestamp();
+		$has_date  = null !== $timestamp && $timestamp > 0;
+
 		wp_nonce_field( self::NONCE_ACTION, self::NONCE_FIELD );
 		?>
 		<div class="wppe-box" data-wppe-box="1">
-			<p class="wppe-field">
-				<label for="wppe-expire-at"><?php esc_html_e( 'Expiration date and time', 'wp-post-expires' ); ?></label>
+			<div class="wppe-summary is-<?php echo esc_attr( ! $has_date ? 'empty' : ( $timestamp <= time() ? 'past' : 'set' ) ); ?>" data-wppe-summary role="status" aria-live="polite">
+				<span class="wppe-summary__icon dashicons dashicons-<?php echo esc_attr( $has_date ? Presenter::actionIcon( $action ) : 'clock' ); ?>" aria-hidden="true"></span>
+				<span class="wppe-summary__body">
+					<span class="wppe-summary__text"><?php echo esc_html( $has_date ? Layout::summary( $action, (int) $timestamp ) : __( 'No expiration date: this content stays online as it is.', 'wp-post-expires' ) ); ?></span>
+					<span class="wppe-summary__meta"<?php echo $has_date ? '' : ' hidden'; ?>><?php echo esc_html( $has_date ? Layout::relative( (int) $timestamp, time() ) : '' ); ?></span>
+				</span>
+			</div>
+
+			<div class="wppe-field">
+				<label for="wppe-expire-at"><?php esc_html_e( 'Expires on', 'wp-post-expires' ); ?></label>
 				<input
 					type="datetime-local"
 					class="widefat wppe-datetime"
@@ -364,31 +375,33 @@ final class MetaBox {
 					value="<?php echo esc_attr( $value ); ?>"
 					aria-describedby="wppe-expire-at-help"
 				/>
-				<span class="description" id="wppe-expire-at-help">
+				<div class="wppe-shortcuts" data-wppe-shortcuts role="group" aria-label="<?php esc_attr_e( 'Date shortcuts', 'wp-post-expires' ); ?>" hidden>
+					<button type="button" class="button button-small" data-wppe-shortcut="week"><?php esc_html_e( 'In 1 week', 'wp-post-expires' ); ?></button>
+					<button type="button" class="button button-small" data-wppe-shortcut="month"><?php esc_html_e( 'In 1 month', 'wp-post-expires' ); ?></button>
+					<button type="button" class="button button-small" data-wppe-shortcut="eom"><?php esc_html_e( 'End of month', 'wp-post-expires' ); ?></button>
+					<button type="button" class="button-link wppe-shortcuts__clear" data-wppe-shortcut="clear"<?php echo $has_date ? '' : ' hidden'; ?>><?php esc_html_e( 'Remove the date', 'wp-post-expires' ); ?></button>
+				</div>
+				<p class="description" id="wppe-expire-at-help">
 					<?php
 					printf(
 						/* translators: %s: site time zone name. */
-						esc_html__( 'Site time zone: %s. Leave empty to never expire.', 'wp-post-expires' ),
+						esc_html__( 'Site time zone: %s.', 'wp-post-expires' ),
 						esc_html( self::timezoneLabel() )
 					);
 					?>
-				</span>
-			</p>
+				</p>
+				<p class="wppe-inline-warning" data-wppe-past<?php echo $has_date && $timestamp <= time() ? '' : ' hidden'; ?>><?php esc_html_e( 'This date is in the past: if the expiration has not run yet, it will run as soon as you save.', 'wp-post-expires' ); ?></p>
+			</div>
 
-			<p class="wppe-field">
-				<label for="wppe-action"><?php esc_html_e( 'Action on expiration', 'wp-post-expires' ); ?></label>
+			<div class="wppe-field" data-wppe-when-date>
+				<label for="wppe-action"><?php esc_html_e( 'When the date is reached', 'wp-post-expires' ); ?></label>
 				<select class="widefat wppe-action" id="wppe-action" name="wppe_action">
-					<?php foreach ( self::actionLabels() as $slug => $label ) : ?>
-						<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $action, $slug ); ?>>
-							<?php echo esc_html( $label ); ?>
-						</option>
-					<?php endforeach; ?>
+					<?php Layout::actionOptions( $action ); ?>
 				</select>
-			</p>
+			</div>
 
 			<?php self::renderArgFields( 'wppe', 'wppe_args', $args ); ?>
 
-			<p class="wppe-status" role="status" aria-live="polite" id="wppe-status"></p>
 		</div>
 		<?php
 	}

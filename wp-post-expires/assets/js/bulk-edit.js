@@ -110,6 +110,29 @@
 	function boot() {
 		Array.prototype.forEach.call( document.querySelectorAll( '[data-wppe-bulk-edit]' ), bind );
 		document.addEventListener( 'click', onClick );
+		bindReminders();
+	}
+
+	/**
+	 * Settings screen: show the reminder options only when reminders are on.
+	 *
+	 * @return void
+	 */
+	function bindReminders() {
+		var toggle = document.getElementById( 'wppe-notify-enabled' );
+
+		if ( ! toggle ) {
+			return;
+		}
+
+		function apply() {
+			Array.prototype.forEach.call( document.querySelectorAll( '.wppe-notify-dependent' ), function ( row ) {
+				row.hidden = ! toggle.checked;
+			} );
+		}
+
+		toggle.addEventListener( 'change', apply );
+		apply();
 	}
 
 	if ( document.readyState === 'loading' ) {

@@ -4,7 +4,7 @@ Tags: post expiration, expire posts, unpublish, expiration date, expiry
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.1.1
+Stable tag: 2.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -189,13 +189,26 @@ Yes, with the `wppe_should_expire` filter:
 
 == Screenshots ==
 
-1. The "Expiration" panel in the block editor: pick a date and what should happen.
-2. The sortable "Expires" column in the posts list.
-3. The Upcoming screen: everything that is scheduled, with a countdown.
-4. Settings: content types, default action and e-mail notifications.
+1. The "Expiration" panel in the block editor: a plain-language summary, date shortcuts and a clear choice of what happens.
+2. The "Expires" column in the posts list, with colour badges and the "Expiring within 7 days" view.
+3. The Overview: summary cards and everything that expires, grouped by day, with one-click actions (postpone, run now, remove the date).
+4. Settings in clear sections: what can expire, the default action and e-mail reminders.
 5. Redirecting an expired post: page or address, and redirect type (301 or 302).
 
 == Changelog ==
+
+= 2.2.0 =
+* New: Overview screen with summary cards (overdue, next 7 and 30 days, content without a date, failures), the expirations grouped by day and one-click actions: postpone by 7 days, run now, remove the date
+* New: getting started checklist (3 steps, computed from your real setup, can be hidden)
+* New: block editor panel with a plain-language summary ("This content will be moved to drafts on…"), date shortcuts (in 1 week, in 1 month, end of month), a grouped action list and a warning when the date is in the past
+* New: "Expires" line in the Summary panel of the block editor, which opens the Expiration panel
+* New: classic editor box with the same summary and shortcuts, now shown at the top of the sidebar
+* New: "Expiring within 7 days" and "Scheduled to expire" views in the post lists; colour badges in the "Expires" column
+* Improved: activity log with result tabs and counts, readable action names (even for Pro actions), relative dates and explanations for skipped entries
+* Improved: settings in clear sections; reminder options only appear when reminders are on
+* Improved: shared header and navigation on every plugin screen, layouts that work on phones, clearer wording everywhere
+* Improved: French translation updated
+* No data change: dates, actions and settings are kept as they are
 
 = 2.1.1 =
 * Improved: "Go Pro" now opens the plans page inside the dashboard, with the free trial and checkout; Pro installs itself after payment
@@ -280,6 +293,10 @@ Compatibility:
 * First release.
 
 == Upgrade Notice ==
+
+= 2.2.0 =
+
+A friendlier interface: overview with one-click actions, plain-language summaries and date shortcuts in the editor. Your dates and settings are kept.
 
 = 2.1.0 =
 

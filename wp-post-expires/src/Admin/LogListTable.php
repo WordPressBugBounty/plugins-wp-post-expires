@@ -58,12 +58,11 @@ final class LogListTable extends \WP_List_Table {
 	 */
 	public function get_columns(): array {
 		return array(
-			'executed_at'  => __( 'Executed', 'wp-post-expires' ),
-			'post'         => __( 'Content', 'wp-post-expires' ),
-			'action'       => __( 'Action', 'wp-post-expires' ),
-			'status'       => __( 'Status', 'wp-post-expires' ),
-			'scheduled_at' => __( 'Scheduled for', 'wp-post-expires' ),
-			'message'      => __( 'Details', 'wp-post-expires' ),
+			'post'        => __( 'Content', 'wp-post-expires' ),
+			'action'      => __( 'What happened', 'wp-post-expires' ),
+			'status'      => __( 'Result', 'wp-post-expires' ),
+			'executed_at' => __( 'When', 'wp-post-expires' ),
+			'message'     => __( 'Details', 'wp-post-expires' ),
 		);
 	}
 
@@ -86,7 +85,33 @@ final class LogListTable extends \WP_List_Table {
 	 * @return void
 	 */
 	public function no_items(): void {
-		esc_html_e( 'Nothing has been logged yet.', 'wp-post-expires' );
+		$filtered = '' !== self::requestStatus() || self::requestPeriod() > 0 || ! empty( $_GET['wppe_action_filter'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
+
+		echo '<span class="wppe-table-empty">';
+		echo $filtered
+			? esc_html__( 'Nothing matches these filters.', 'wp-post-expires' )
+			: esc_html__( 'Nothing has happened yet. Each time content expires, a line appears here.', 'wp-post-expires' );
+		echo '</span>';
+	}
+
+	/**
+	 * Primary column (shown first on small screens).
+	 *
+	 * @return string
+	 */
+	protected function get_default_primary_column_name(): string {
+		return 'post';
+	}
+
+	/**
+	 * Current status filter, empty for all.
+	 *
+	 * @return string
+	 */
+	public static function requestStatus(): string {
+		$status = isset( $_GET['wppe_status'] ) ? sanitize_key( wp_unslash( (string) $_GET['wppe_status'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
+
+		return in_array( $status, array( Result::SUCCESS, Result::SKIPPED, Result::FAILED ), true ) ? $status : '';
 	}
 
 	/**
@@ -208,15 +233,8 @@ final class LogListTable extends \WP_List_Table {
 			return;
 		}
 
-		$status = isset( $_GET['wppe_status'] ) ? sanitize_key( wp_unslash( (string) $_GET['wppe_status'] ) ) : '';
 		$action = isset( $_GET['wppe_action_filter'] ) ? sanitize_key( wp_unslash( (string) $_GET['wppe_action_filter'] ) ) : '';
 		$period = self::requestPeriod();
-
-		$statuses = array(
-			Result::SUCCESS => __( 'Success', 'wp-post-expires' ),
-			Result::SKIPPED => __( 'Skipped', 'wp-post-expires' ),
-			Result::FAILED  => __( 'Failed', 'wp-post-expires' ),
-		);
 
 		$periods = array(
 			7   => __( 'Last 7 days', 'wp-post-expires' ),
@@ -226,25 +244,15 @@ final class LogListTable extends \WP_List_Table {
 		);
 		?>
 		<div class="alignleft actions wppe-log-filters">
-			<label class="screen-reader-text" for="wppe-filter-status"><?php esc_html_e( 'Filter by status', 'wp-post-expires' ); ?></label>
-			<select name="wppe_status" id="wppe-filter-status">
-				<option value=""><?php esc_html_e( 'All statuses', 'wp-post-expires' ); ?></option>
-				<?php foreach ( $statuses as $slug => $label ) : ?>
-					<option value="<?php echo esc_attr( (string) $slug ); ?>" <?php selected( $status, (string) $slug ); ?>><?php echo esc_html( $label ); ?></option>
-				<?php endforeach; ?>
-			</select>
-
 			<label class="screen-reader-text" for="wppe-filter-action"><?php esc_html_e( 'Filter by action', 'wp-post-expires' ); ?></label>
 			<select name="wppe_action_filter" id="wppe-filter-action">
 				<option value=""><?php esc_html_e( 'All actions', 'wp-post-expires' ); ?></option>
-				<?php foreach ( MetaBox::actionLabels() as $slug => $label ) : ?>
-					<option value="<?php echo esc_attr( (string) $slug ); ?>" <?php selected( $action, (string) $slug ); ?>><?php echo esc_html( (string) $label ); ?></option>
-				<?php endforeach; ?>
+				<?php Layout::actionOptions( $action ); ?>
 			</select>
 
 			<label class="screen-reader-text" for="wppe-filter-period"><?php esc_html_e( 'Filter by period', 'wp-post-expires' ); ?></label>
 			<select name="wppe_period" id="wppe-filter-period">
-				<option value="0"><?php esc_html_e( 'All time', 'wp-post-expires' ); ?></option>
+				<option value="0"><?php esc_html_e( 'Any date', 'wp-post-expires' ); ?></option>
 				<?php foreach ( $periods as $days => $label ) : ?>
 					<option value="<?php echo esc_attr( (string) $days ); ?>" <?php selected( $period, (int) $days ); ?>><?php echo esc_html( $label ); ?></option>
 				<?php endforeach; ?>
@@ -267,23 +275,47 @@ final class LogListTable extends \WP_List_Table {
 	}
 
 	/**
-	 * Execution date column.
+	 * Execution date column: relative date, exact date underneath.
 	 *
 	 * @param mixed $item Row.
 	 * @return string
 	 */
 	public function column_executed_at( $item ): string {
-		return $this->formatDate( self::field( $item, 'executed_at', '' ) );
+		$timestamp = self::toTimestamp( self::field( $item, 'executed_at', '' ) );
+
+		if ( $timestamp <= 0 ) {
+			return '&mdash;';
+		}
+
+		$scheduled = self::toTimestamp( self::field( $item, 'scheduled_at', '' ) );
+		$late      = $scheduled > 0 && $timestamp - $scheduled > HOUR_IN_SECONDS;
+
+		$out  = '<time class="wppe-log-when" datetime="' . esc_attr( gmdate( 'c', $timestamp ) ) . '">' . esc_html( Layout::relative( $timestamp, time() ) ) . '</time>';
+		$out .= '<span class="wppe-log-date">' . esc_html( Layout::dateTime( $timestamp ) ) . '</span>';
+
+		if ( $late ) {
+			$out .= '<span class="wppe-log-date">' . esc_html(
+				sprintf(
+					/* translators: %s: date and time. */
+					__( 'Planned for %s', 'wp-post-expires' ),
+					Layout::dateTime( $scheduled )
+				)
+			) . '</span>';
+		}
+
+		return $out;
 	}
 
 	/**
-	 * Scheduled date column.
+	 * Scheduled date column (kept for compatibility, no longer displayed).
 	 *
 	 * @param mixed $item Row.
 	 * @return string
 	 */
 	public function column_scheduled_at( $item ): string {
-		return $this->formatDate( self::field( $item, 'scheduled_at', '' ) );
+		$timestamp = self::toTimestamp( self::field( $item, 'scheduled_at', '' ) );
+
+		return $timestamp > 0 ? esc_html( Layout::dateTime( $timestamp ) ) : '&mdash;';
 	}
 
 	/**
@@ -314,27 +346,30 @@ final class LogListTable extends \WP_List_Table {
 			);
 		}
 
-		$title = '' !== $post->post_title ? $post->post_title : __( '(no title)', 'wp-post-expires' );
-		$edit  = get_edit_post_link( $post_id );
+		$title  = '' !== $post->post_title ? $post->post_title : __( '(no title)', 'wp-post-expires' );
+		$edit   = get_edit_post_link( $post_id );
+		$object = get_post_type_object( $post->post_type );
+		$type   = null !== $object ? (string) $object->labels->singular_name : $post->post_type;
+		$link   = is_string( $edit ) && '' !== $edit ? '<a class="row-title" href="' . esc_url( $edit ) . '">' . esc_html( $title ) . '</a>' : '<strong>' . esc_html( $title ) . '</strong>';
 
-		if ( is_string( $edit ) && '' !== $edit ) {
-			return '<a href="' . esc_url( $edit ) . '">' . esc_html( $title ) . '</a>';
-		}
-
-		return esc_html( $title );
+		return $link . ' <span class="wppe-pill">' . esc_html( $type ) . '</span>';
 	}
 
 	/**
-	 * Action column.
+	 * Action column: icon and readable label, even for slugs of modules that
+	 * are not loaded any more.
 	 *
 	 * @param mixed $item Row.
 	 * @return string
 	 */
 	public function column_action( $item ): string {
-		$slug   = (string) self::field( $item, 'action', '' );
-		$labels = MetaBox::actionLabels();
+		$slug = (string) self::field( $item, 'action', '' );
 
-		return esc_html( isset( $labels[ $slug ] ) ? (string) $labels[ $slug ] : $slug );
+		return sprintf(
+			'<span class="wppe-log-action"><span class="dashicons dashicons-%1$s" aria-hidden="true"></span>%2$s</span>',
+			esc_attr( Presenter::actionIcon( $slug ) ),
+			esc_html( Presenter::actionLabel( $slug, MetaBox::actionLabels() ) )
+		);
 	}
 
 	/**
@@ -347,18 +382,21 @@ final class LogListTable extends \WP_List_Table {
 		$status = (string) self::field( $item, 'status', '' );
 
 		$labels = array(
-			Result::SUCCESS => __( 'Success', 'wp-post-expires' ),
-			Result::SKIPPED => __( 'Skipped', 'wp-post-expires' ),
-			Result::FAILED  => __( 'Failed', 'wp-post-expires' ),
+			Result::SUCCESS => array( __( 'Done', 'wp-post-expires' ), 'yes', '' ),
+			Result::SKIPPED => array( __( 'Skipped', 'wp-post-expires' ), 'minus', __( 'Nothing to do: the content had already changed, or the action did not apply to it. This is not an error.', 'wp-post-expires' ) ),
+			Result::FAILED  => array( __( 'Failed', 'wp-post-expires' ), 'warning', __( 'The action could not be applied. See the details, then try again from the editor.', 'wp-post-expires' ) ),
 		);
 
 		$modifier = isset( $labels[ $status ] ) ? $status : 'unknown';
-		$label    = isset( $labels[ $status ] ) ? $labels[ $status ] : $status;
+		$label    = isset( $labels[ $status ] ) ? $labels[ $status ] : array( $status, 'marker', '' );
 
 		return sprintf(
-			'<span class="wppe-badge wppe-badge--%1$s">%2$s</span>',
+			'<span class="wppe-badge wppe-badge--%1$s"%4$s><span class="dashicons dashicons-%2$s" aria-hidden="true"></span>%3$s</span>%5$s',
 			esc_attr( $modifier ),
-			esc_html( (string) $label )
+			esc_attr( $label[1] ),
+			esc_html( (string) $label[0] ),
+			'' !== $label[2] ? ' title="' . esc_attr( $label[2] ) . '"' : '',
+			'' !== $label[2] ? '<span class="screen-reader-text"> ' . esc_html( $label[2] ) . '</span>' : ''
 		);
 	}
 
@@ -372,10 +410,26 @@ final class LogListTable extends \WP_List_Table {
 		$message = (string) self::field( $item, 'message', '' );
 
 		if ( '' === $message ) {
-			return '&mdash;';
+			return '<span class="wppe-muted" aria-hidden="true">&mdash;</span>';
 		}
 
 		return '<span class="wppe-log-message">' . esc_html( $message ) . '</span>';
+	}
+
+	/**
+	 * Stored MySQL datetime (UTC) or timestamp as a UTC timestamp.
+	 *
+	 * @param mixed $value Raw value.
+	 * @return int 0 when empty or invalid.
+	 */
+	public static function toTimestamp( $value ): int {
+		if ( ! is_scalar( $value ) || '' === (string) $value || '0000-00-00 00:00:00' === (string) $value ) {
+			return 0;
+		}
+
+		$timestamp = is_numeric( $value ) ? (int) $value : (int) strtotime( (string) $value . ' UTC' );
+
+		return max( 0, $timestamp );
 	}
 
 	/**
@@ -396,30 +450,5 @@ final class LogListTable extends \WP_List_Table {
 		}
 
 		return $default;
-	}
-
-	/**
-	 * Format a stored MySQL datetime for display.
-	 *
-	 * @param mixed $value Raw value.
-	 * @return string
-	 */
-	private function formatDate( $value ): string {
-		if ( ! is_scalar( $value ) || '' === (string) $value || '0000-00-00 00:00:00' === (string) $value ) {
-			return '&mdash;';
-		}
-
-		$timestamp = is_numeric( $value ) ? (int) $value : (int) strtotime( (string) $value . ' UTC' );
-
-		if ( $timestamp <= 0 ) {
-			return esc_html( (string) $value );
-		}
-
-		return esc_html(
-			(string) wp_date(
-				(string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ),
-				$timestamp
-			)
-		);
 	}
 }

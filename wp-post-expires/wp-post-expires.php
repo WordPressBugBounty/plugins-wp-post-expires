@@ -3,7 +3,7 @@
  * Plugin Name:       WP Post Expires
  * Plugin URI:        https://wordpress.org/plugins/wp-post-expires/
  * Description:       Schedule an expiration date for posts, pages and custom post types, and choose what happens when the date is reached.
- * Version:           2.1.1
+ * Version:           2.2.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            XNicON
@@ -74,7 +74,7 @@ if ( function_exists( 'wppe_fs' ) ) {
 
 // A second copy of the plugin must not declare everything again.
 if ( ! defined( 'WPPE_VERSION' ) ) {
-	define( 'WPPE_VERSION', '2.1.1' );
+	define( 'WPPE_VERSION', '2.2.0' );
 	define( 'WPPE_FILE', __FILE__ );
 	define( 'WPPE_PATH', plugin_dir_path( __FILE__ ) );
 	define( 'WPPE_URL', plugin_dir_url( __FILE__ ) );

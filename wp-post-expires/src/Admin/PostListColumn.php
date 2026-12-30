@@ -29,6 +29,12 @@ final class PostListColumn {
 	/** Below this delta a relative date is displayed. */
 	const RELATIVE_WINDOW = WEEK_IN_SECONDS;
 
+	/** Query variable of the list views (soon, scheduled, expired, none). */
+	const FILTER_VAR = 'wppe_expiry';
+
+	/** Accepted values of FILTER_VAR. */
+	const FILTERS = array( 'soon', 'scheduled', 'expired', 'none' );
+
 	/**
 	 * Expiration repository.
 	 *
@@ -55,9 +61,11 @@ final class PostListColumn {
 			add_filter( "manage_{$post_type}_posts_columns", array( $this, 'addColumn' ) );
 			add_action( "manage_{$post_type}_posts_custom_column", array( $this, 'renderColumn' ), 10, 2 );
 			add_filter( "manage_edit-{$post_type}_sortable_columns", array( $this, 'addSortableColumn' ) );
+			add_filter( "views_edit-{$post_type}", array( $this, 'addViews' ) );
 		}
 
 		add_action( 'pre_get_posts', array( $this, 'applySorting' ) );
+		add_action( 'pre_get_posts', array( $this, 'applyFilter' ) );
 	}
 
 	/**
@@ -145,43 +153,227 @@ final class PostListColumn {
 
 		echo '<span class="wppe-cell"' . $rendered . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Attributes escaped above.
 
-		if ( null === $timestamp ) {
-			echo '<span class="wppe-cell__none" aria-label="' . esc_attr__( 'No expiration date', 'wp-post-expires' ) . '">&mdash;</span>';
+		if ( null === $timestamp || $timestamp <= 0 ) {
+			echo '<span class="wppe-cell__none"><span aria-hidden="true">&mdash;</span><span class="screen-reader-text">' . esc_html__( 'No expiration date', 'wp-post-expires' ) . '</span></span>';
 		} else {
-			$now    = time();
-			$delta  = $timestamp - $now;
-			$past   = $delta < 0;
-			$labels = MetaBox::actionLabels();
-			$label  = isset( $labels[ $action ] ) ? (string) $labels[ $action ] : $action;
+			$now     = time();
+			$delta   = $timestamp - $now;
+			$label   = Presenter::actionLabel( $action, MetaBox::actionLabels() );
+			$expired = $this->expirations->isExpired( $post_id );
 
-			if ( abs( $delta ) < self::RELATIVE_WINDOW ) {
-				$text = $past
-					/* translators: %s: human readable time difference. */
-					? sprintf( __( '%s ago', 'wp-post-expires' ), human_time_diff( $timestamp, $now ) )
-					/* translators: %s: human readable time difference. */
-					: sprintf( __( 'in %s', 'wp-post-expires' ), human_time_diff( $now, $timestamp ) );
+			if ( $expired ) {
+				$tone  = 'expired';
+				$badge = __( 'Expired', 'wp-post-expires' );
+			} elseif ( $delta <= 0 ) {
+				$tone  = 'overdue';
+				$badge = __( 'Overdue', 'wp-post-expires' );
+			} elseif ( (string) wp_date( 'Y-m-d', $timestamp ) === (string) wp_date( 'Y-m-d', $now ) ) {
+				$tone  = 'today';
+				$badge = Layout::relative( $timestamp, $now );
+			} elseif ( $delta < self::RELATIVE_WINDOW ) {
+				$tone  = 'soon';
+				$badge = Layout::relative( $timestamp, $now );
 			} else {
-				$text = (string) wp_date( (string) get_option( 'date_format' ), $timestamp );
+				$tone  = 'later';
+				$badge = '';
 			}
 
-			$title = (string) wp_date(
-				(string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ),
-				$timestamp
+			if ( '' !== $badge ) {
+				printf( '<span class="wppe-badge wppe-badge--%1$s">%2$s</span>', esc_attr( $tone ), esc_html( $badge ) );
+			}
+
+			printf(
+				'<span class="wppe-cell__date"><time datetime="%1$s"><span class="wppe-nowrap">%2$s</span> <span class="wppe-nowrap">%3$s</span></time></span>',
+				esc_attr( gmdate( 'c', $timestamp ) ),
+				esc_html( (string) wp_date( (string) get_option( 'date_format' ), $timestamp ) ),
+				esc_html( (string) wp_date( (string) get_option( 'time_format' ), $timestamp ) )
 			);
 
 			printf(
-				'<span class="wppe-cell__date%1$s" title="%2$s">%3$s</span>',
-				$past ? ' wppe-cell__date--past' : '',
-				esc_attr( $title ),
-				esc_html( $text )
+				'<span class="wppe-cell__action"><span class="dashicons dashicons-%1$s" aria-hidden="true"></span>%2$s</span>',
+				esc_attr( Presenter::actionIcon( $action ) ),
+				esc_html( $label )
 			);
-
-			if ( '' !== $label ) {
-				printf( '<span class="wppe-cell__action">%s</span>', esc_html( $label ) );
-			}
 		}
 
 		echo '</span>';
+	}
+
+	/**
+	 * Add the "Expiring soon" and "With an expiration date" views.
+	 *
+	 * @param array<string,string> $views Existing views.
+	 * @return array<string,string>
+	 */
+	public function addViews( $views ): array {
+		$views     = (array) $views;
+		$post_type = isset( $_GET['post_type'] ) ? sanitize_key( wp_unslash( (string) $_GET['post_type'] ) ) : 'post'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only view.
+		$current   = self::requestFilter();
+		$counts    = array(
+			'soon'      => $this->countFor( $post_type, 'soon' ),
+			'scheduled' => $this->countFor( $post_type, 'scheduled' ),
+		);
+		$labels    = array(
+			/* translators: %s: number of items. */
+			'soon'      => __( 'Expiring within 7 days %s', 'wp-post-expires' ),
+			/* translators: %s: number of items. */
+			'scheduled' => __( 'Scheduled to expire %s', 'wp-post-expires' ),
+		);
+
+		foreach ( $labels as $key => $label ) {
+			if ( 0 === $counts[ $key ] && $current !== $key ) {
+				continue;
+			}
+
+			$url = add_query_arg(
+				array(
+					'post_type'      => $post_type,
+					self::FILTER_VAR => $key,
+				),
+				admin_url( 'edit.php' )
+			);
+
+			$views[ 'wppe-' . $key ] = sprintf(
+				'<a href="%1$s"%2$s>%3$s</a>',
+				esc_url( $url ),
+				$current === $key ? ' class="current" aria-current="page"' : '',
+				sprintf( esc_html( $label ), '<span class="count">(' . esc_html( number_format_i18n( $counts[ $key ] ) ) . ')</span>' )
+			);
+		}
+
+		return $views;
+	}
+
+	/**
+	 * Current list filter, empty when none.
+	 *
+	 * @return string
+	 */
+	public static function requestFilter(): string {
+		$value = isset( $_GET[ self::FILTER_VAR ] ) ? sanitize_key( wp_unslash( (string) $_GET[ self::FILTER_VAR ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only view.
+
+		return in_array( $value, self::FILTERS, true ) ? $value : '';
+	}
+
+	/**
+	 * Meta query of a filter.
+	 *
+	 * @param string $filter Filter.
+	 * @return array<int|string,mixed>
+	 */
+	public static function filterClauses( string $filter ): array {
+		$now = time();
+
+		switch ( $filter ) {
+			case 'soon':
+				return array(
+					array(
+						'key'     => self::META_KEY,
+						'value'   => array( $now, $now + 7 * DAY_IN_SECONDS ),
+						'compare' => 'BETWEEN',
+						'type'    => 'NUMERIC',
+					),
+					array(
+						'key'     => ExpirationRepository::META_EXPIRED_AT,
+						'compare' => 'NOT EXISTS',
+					),
+				);
+			case 'scheduled':
+				return array(
+					array(
+						'key'     => self::META_KEY,
+						'value'   => 0,
+						'compare' => '>',
+						'type'    => 'NUMERIC',
+					),
+					array(
+						'key'     => ExpirationRepository::META_EXPIRED_AT,
+						'compare' => 'NOT EXISTS',
+					),
+				);
+			case 'expired':
+				return array(
+					array(
+						'key'     => ExpirationRepository::META_EXPIRED_AT,
+						'compare' => 'EXISTS',
+					),
+				);
+			case 'none':
+				return array(
+					array(
+						'key'     => self::META_KEY,
+						'compare' => 'NOT EXISTS',
+					),
+				);
+		}
+
+		return array();
+	}
+
+	/**
+	 * Count the items of a view.
+	 *
+	 * @param string $post_type Post type.
+	 * @param string $filter    Filter.
+	 * @return int
+	 */
+	private function countFor( string $post_type, string $filter ): int {
+		$query = new \WP_Query(
+			array(
+				'post_type'              => $post_type,
+				'post_status'            => 'any',
+				'fields'                 => 'ids',
+				'posts_per_page'         => 1,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- admin list view counter.
+				'meta_query'             => self::filterClauses( $filter ),
+			)
+		);
+
+		return (int) $query->found_posts;
+	}
+
+	/**
+	 * Apply the list view to the main query of edit.php.
+	 *
+	 * @param \WP_Query $query Current query.
+	 * @return void
+	 */
+	public function applyFilter( $query ): void {
+		if ( ! is_admin() || ! $query instanceof \WP_Query || ! $query->is_main_query() ) {
+			return;
+		}
+
+		global $pagenow;
+
+		$filter = self::requestFilter();
+
+		if ( '' === $filter || 'edit.php' !== $pagenow ) {
+			return;
+		}
+
+		$post_type = (string) $query->get( 'post_type' );
+
+		if ( '' !== $post_type && ! in_array( $post_type, $this->expirations->supportedPostTypes(), true ) ) {
+			return;
+		}
+
+		$existing = $query->get( 'meta_query' );
+		$clauses  = self::filterClauses( $filter );
+
+		if ( 'none' === $filter ) {
+			// "Online forever" only makes sense for published content.
+			$query->set( 'post_status', 'publish' );
+		}
+
+		$query->set( 'meta_query', is_array( $existing ) && array() !== $existing ? array( $existing, $clauses ) : $clauses );
+
+		if ( in_array( $filter, array( 'soon', 'scheduled' ), true ) && '' === (string) $query->get( 'orderby' ) ) {
+			$query->set( 'meta_key', self::META_KEY ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- sort of an admin view.
+			$query->set( 'orderby', 'meta_value_num' );
+			$query->set( 'order', 'ASC' );
+		}
 	}
 
 	/**

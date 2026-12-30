@@ -61,7 +61,7 @@ final class LogRepository {
 	/**
 	 * Fetch log rows.
 	 *
-	 * @param array<string,mixed> $args post_id, status, action, number, offset, order.
+	 * @param array<string,mixed> $args post_id, status, action, since (UTC timestamp), number, offset, order.
 	 * @return array<int,array<string,mixed>>
 	 */
 	public function query( array $args = array() ): array {
@@ -73,6 +73,7 @@ final class LogRepository {
 				'post_id' => 0,
 				'status'  => '',
 				'action'  => '',
+				'since'   => 0,
 				'number'  => 50,
 				'offset'  => 0,
 				'order'   => 'DESC',
@@ -102,7 +103,7 @@ final class LogRepository {
 	/**
 	 * Count log rows matching the same filters as query().
 	 *
-	 * @param array<string,mixed> $args post_id, status, action.
+	 * @param array<string,mixed> $args post_id, status, action, since (UTC timestamp).
 	 * @return int
 	 */
 	public function count( array $args = array() ): int {
@@ -114,6 +115,7 @@ final class LogRepository {
 				'post_id' => 0,
 				'status'  => '',
 				'action'  => '',
+				'since'   => 0,
 			)
 		);
 
@@ -183,6 +185,11 @@ final class LogRepository {
 		if ( ! empty( $args['action'] ) ) {
 			$clauses[] = 'action = %s';
 			$params[]  = (string) $args['action'];
+		}
+
+		if ( ! empty( $args['since'] ) && (int) $args['since'] > 0 ) {
+			$clauses[] = 'executed_at >= %s';
+			$params[]  = gmdate( 'Y-m-d H:i:s', (int) $args['since'] );
 		}
 
 		return array(
