@@ -252,7 +252,7 @@ final class LogPage {
 		}
 
 		// UTF-8 BOM so that spreadsheet software detects the encoding.
-		fwrite( $handle, "\xEF\xBB\xBF" );
+		fwrite( $handle, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- streaming the CSV to php://output.
 
 		fputcsv(
 			$handle,
@@ -287,7 +287,7 @@ final class LogPage {
 			);
 		}
 
-		fclose( $handle );
+		fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- php://output stream.
 		exit;
 	}
 }

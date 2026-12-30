@@ -4,7 +4,7 @@ Tags: post expiration, expire posts, unpublish, expiration date, expiry
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -61,7 +61,7 @@ Scheduled tasks can be delayed or lost. Every five minutes the plugin looks for 
 
 * Uses Action Scheduler (bundled; the copy loaded by WooCommerce or another plugin is reused if present), with WP-Cron as a fallback
 * Each expiration is applied once. A task that has already been applied is skipped, not repeated
-* Nothing is loaded from a third-party server: no CDN, no external fonts, no tracking
+* Nothing is loaded from a third-party server: no CDN, no external fonts, and no usage data is shared unless you opt in
 * Admin scripts and styles load only on the screens that need them
 * Data stays in your database: post meta and one log table
 
@@ -175,7 +175,11 @@ Yes. The migration leaves the old `xn-wppe-*` meta keys in place, so 1.2.5 finds
 
 = Does it send my data anywhere? =
 
-No. Nothing leaves your server, and no file is loaded from a third-party host.
+Not unless you agree to it. The expiration data itself never leaves your server, and no file is loaded from a third-party host.
+
+From version 2.1.0, the plugin uses the Freemius SDK. When you activate the plugin you are asked whether you want to share basic usage data to help improve it and to receive security and feature updates. If you click "Skip", nothing is sent. If you opt in, the following is shared with Freemius: your site URL, WordPress and PHP versions, the plugin version, your admin name and e-mail address, and the list of active plugins and theme. You can opt out at any time from the plugin's Account page. See the [Freemius privacy policy](https://freemius.com/privacy/).
+
+The same SDK powers the in-dashboard upgrade page and lets Pro customers activate their licence without downloading anything by hand.
 
 = Can I stop a specific post from expiring in code? =
 
@@ -192,6 +196,14 @@ Yes, with the `wppe_should_expire` filter:
 5. Redirecting an expired post: page or address, and redirect type (301 or 302).
 
 == Changelog ==
+
+= 2.1.1 =
+* Improved: "Go Pro" now opens the plans page inside the dashboard, with the free trial and checkout; Pro installs itself after payment
+
+= 2.1.0 =
+* New: optional usage data sharing (opt-in, via the Freemius SDK). Nothing is sent if you skip the prompt shown on activation
+* New: upgrade to Pro, 14-day free trial and licence activation from inside the WordPress dashboard
+* New: optional feedback form when the plugin is deactivated
 
 = 2.0.0 =
 
@@ -268,6 +280,10 @@ Compatibility:
 * First release.
 
 == Upgrade Notice ==
+
+= 2.1.0 =
+
+Adds an optional, opt-in usage data prompt and in-dashboard upgrade to Pro. Nothing is shared unless you agree.
 
 = 2.0.0 =
 

@@ -15,6 +15,8 @@ declare( strict_types=1 );
 
 namespace WPPostExpires\Integration {
 
+	defined( 'ABSPATH' ) || exit;
+
 	use DateTime;
 	use DateTimeZone;
 	use WPPostExpires\Plugin;

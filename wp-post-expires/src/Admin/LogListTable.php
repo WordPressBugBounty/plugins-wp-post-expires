@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace WPPostExpires\Admin;
 
+defined( 'ABSPATH' ) || exit;
+
 use WPPostExpires\Domain\ActionType;
 use WPPostExpires\Domain\Result;
 use WPPostExpires\Repository\LogRepository;

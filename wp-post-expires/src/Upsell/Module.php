@@ -84,6 +84,16 @@ final class Module {
 	}
 
 	/**
+	 * Whether the purchase page is the in-dashboard Freemius pricing screen.
+	 *
+	 * @return bool
+	 */
+	public function inDashboard(): bool {
+		$url = $this->url();
+		return '' !== $url && 0 === strpos( $url, admin_url() );
+	}
+
+	/**
 	 * Add the "Go Pro" link on the plugins screen.
 	 *
 	 * @param array<int|string,string> $links Existing links.
@@ -92,7 +102,8 @@ final class Module {
 	public function actionLinks( $links ): array {
 		$links = (array) $links;
 
-		if ( '' !== $this->url() && current_user_can( self::CAPABILITY ) ) {
+		// Freemius already adds its own "Upgrade" link next to the plugin.
+		if ( '' !== $this->url() && ! $this->inDashboard() && current_user_can( self::CAPABILITY ) ) {
 			$links['wppe-pro'] = sprintf(
 				'<a href="%s"><strong>%s</strong></a>',
 				esc_url( admin_url( 'admin.php?page=' . self::SLUG ) ),
@@ -109,7 +120,10 @@ final class Module {
 	 * @return void
 	 */
 	public function menu(): void {
-		if ( '' === $this->url() ) {
+		// With the Freemius SDK, its own pricing page (menu "Upgrade") is the
+		// entry point: plans, trial and checkout inside the dashboard, then
+		// the Pro version installs itself. This screen is only the fallback.
+		if ( '' === $this->url() || $this->inDashboard() ) {
 			return;
 		}
 
@@ -223,7 +237,7 @@ final class Module {
 		<div class="card wppe-pro-hint">
 			<p><?php echo esc_html( $text ); ?></p>
 			<p>
-				<a class="button button-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=' . self::SLUG ) ); ?>"><?php esc_html_e( 'See Pro', 'wp-post-expires' ); ?></a>
+				<a class="button button-primary" href="<?php echo esc_url( $this->inDashboard() ? $this->url() : admin_url( 'admin.php?page=' . self::SLUG ) ); ?>"><?php esc_html_e( 'See Pro', 'wp-post-expires' ); ?></a>
 				<a class="button-link" href="<?php echo esc_url( $hide ); ?>"><?php esc_html_e( 'Do not show again', 'wp-post-expires' ); ?></a>
 			</p>
 		</div>

@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace WPPostExpires\Admin;
 
+defined( 'ABSPATH' ) || exit;
+
 use WPPostExpires\Domain\Expiration;
 use WPPostExpires\Repository\ExpirationRepository;
 use WPPostExpires\Scheduler\SchedulerInterface;
